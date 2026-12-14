@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dream System</title>
+<style>
+  @page { size: A4; margin: 12mm 16mm 9mm 16mm; }
+  :root { --ink: #0b0b0b; --ink2: #52514e; --rule: #e4e3df; --tile: #f4f3ef; --accent: #2a78d6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; color: var(--ink); font-size: 10.3pt; line-height: 1.38; }
+  .kicker { font-size: 9.4pt; letter-spacing: .08em; text-transform: uppercase; color: var(--ink2); margin: 0 0 3mm; }
+  h1 { font-size: 21.5pt; line-height: 1.12; margin: 0 0 3.4mm; font-weight: 650; letter-spacing: -.012em; }
+  .lede { font-size: 12pt; line-height: 1.36; margin: 0 0 4.6mm; color: #222; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4.5mm; margin: 0 0 4.2mm; }
+  .tile { background: var(--tile); border-radius: 3mm; padding: 3.8mm 4.6mm 3.4mm; }
+  .tile .n { font-size: 28pt; font-weight: 700; line-height: 1; letter-spacing: -.02em; }
+  .tile .l { font-size: 10.2pt; color: var(--ink2); margin-top: 2.4mm; line-height: 1.3; }
+  .tile .q { font-size: 8.2pt; color: var(--ink2); margin-top: 1.6mm; line-height: 1.3; }
+  figure { margin: 0 0 4.2mm; }
+  figure img { width: 70%; margin: 0 auto; display: block; border: 1px solid var(--rule); border-radius: 2.5mm; }
+  .example { border-left: 1.1mm solid var(--accent); padding: .6mm 0 .6mm 4.5mm; margin: 0 0 4.6mm; font-size: 10.6pt; line-height: 1.4; }
+  .example .h { font-weight: 650; }
+  .tag { display: inline-block; font-size: 8.6pt; font-weight: 600; border-radius: 1.4mm; padding: .1mm 1.6mm; margin-left: .6mm; vertical-align: 1px; }
+  .ok { background: #e3f1e6; color: #1d5b2c; } .no { background: #f6e3e1; color: #8c2a22; }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7mm; }
+  h2 { font-size: 11.6pt; margin: 0 0 1.8mm; font-weight: 650; }
+  .cols p { margin: 0 0 1.9mm; }
+  .foot { margin-top: 2.6mm; padding-top: 2mm; border-top: 1px solid var(--rule); font-size: 8.4pt; color: var(--ink2); line-height: 1.36; }
+</style>
+</head>
+<body>
+
+<p class="kicker">Dream System</p>
+<h1>Toward dream reconstruction: EEG recorded at home tells dreams apart by what was in them</h1>
+<p class="lede">Give our system two nights of someone's sleep and the two dream reports, and it puts each report on the right night three times in four, using EEG from a headband worn in bed and the person's earlier dream diary. As far as we know, no one has done this with home EEG before.</p>
+
+<div class="tiles">
+  <div class="tile"><div class="n">75%</div><div class="l">of pairs of nights, both reports went to the right nights (47 of 63), calibrated on earlier reports only.</div></div>
+  <div class="tile"><div class="n">62–67%</div><div class="l">of pairs, the predicted difference in content pointed the right way, judged by blind ratings.</div><div class="q">Uses all other reports, including later nights; the six-dimension subset was selected afterwards.</div></div>
+  <div class="tile"><div class="n">13</div><div class="l">people wore a five-electrode headband in bed at home, for 87 nights in total.</div></div>
+</div>
+
+<figure><img src="../figures/results.svg" alt="How often the system is right, compared with the same system on mixed-up EEG"></figure>
+
+<div class="example">
+  <span class="h">One example.</span> On the first night the person dreamed of talking with their parents about which road to take. On the second they dreamed of walking down a snowy mountain pass. From the EEG of those two nights and the person's other dream reports, the system said the first dream was less outdoors <span class="tag ok">right</span>, less eventful <span class="tag ok">right</span>, had less travel <span class="tag no">wrong</span> and less conversation <span class="tag no">wrong</span>.
+</div>
+
+<div class="cols">
+  <div>
+    <h2>What is new</h2>
+    <p>Dream reports matched to their nights from EEG recorded at home.</p>
+    <p>Earlier EEG studies picked out dreaming and linked it to particular contents. A landmark 2013 study decoded objects in dreams inside an fMRI scanner.</p>
+  </div>
+  <div>
+    <h2>What it cannot do yet</h2>
+    <p>Describe one dream on its own better than the person's diary alone would.</p>
+    <p>Go beyond broad content. The content result rests mainly on food and eating.</p>
+    <p>Hold up on a different recording setup: one blind test there did not confirm it.</p>
+  </div>
+  <div>
+    <h2>What we need next</h2>
+    <p>People who record many nights: matching rose from 56% to 66% with 2 to 6 known reports.</p>
+    <p>Recordings from both the forehead and the back of the head.</p>
+    <p>New nights to test the frozen system on.</p>
+  </div>
+</div>
+
+<p class="foot">All results come from the recordings the system was developed on. The 75% result was reproduced and stress-tested in separate AI-assisted computational audits (not peer review); the content results are exploratory. Data: LODE: The Language of Dreams (Elce, Bergamo, Avvenuti, Bellesi, Bernardi), DREAM database, doi.org/10.6084/m9.figshare.22147085, CC BY 4.0; derived features only; its authors were not involved and do not endorse this analysis. Code, data and method: Geldimuradov, Dream System 0.1.1, doi.org/[DOI ASSIGNED ON DEPOSIT].</p>
+
+</body>
+</html>

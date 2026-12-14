@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: >-
+  If you use Dream System, its terms (LICENSE.md, section 4.3) require you to cite it as below,
+  with the version you used.
+title: "Dream System: reading broad differences between dreams from home EEG"
+type: software
+version: 0.1.1
+authors:
+  - family-names: "Geldimuradov"
+    given-names: "Hajymyrat"
+    alias: "Ata"
+abstract: >-
+  Dream System matches pairs of dream reports to home EEG recordings using an earlier
+  personal diary. The bundle reproduces the original observed home results, a replay
+  reading each recording separately, and exploratory tests of individual details.
+  The wider multi-study results are summarized.
+keywords:
+  - dreams
+  - EEG
+  - sleep
+  - neural decoding
+references:
+  - type: data
+    title: "LODE: The Language of Dreams"
+    authors:
+      - name: "Valentina Elce, Damiana Bergamo, Giulia Avvenuti, Michele Bellesi, Giulio Bernardi"
+    identifiers:
+      - type: doi
+        value: 10.6084/m9.figshare.22147085.v1
+    license: CC-BY-4.0

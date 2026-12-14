@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dream System | Toward dream reconstruction</title>
+<style>
+@page {size:A4;margin:12mm 14mm}
+*{box-sizing:border-box}
+body{margin:0;background:#edf1f5;color:#14263c;font:15px/1.42 "Segoe UI",Arial,sans-serif}
+main{max-width:210mm;margin:15px auto;padding:12mm 14mm;background:white}
+header,.between{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+header{border-top:4px solid #1459ad;padding-top:10px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#436079}
+h1{font-size:31px;letter-spacing:-.024em;line-height:1.1;margin:14px 0 10px}
+p{margin:0 0 11px}
+.lead{font-size:17.5px;line-height:1.4}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:13px 0 13px}
+article{padding:14px 18px;background:#edf4ff;border-top:3px solid #1459ad}
+article+article{background:#e8f6f4;border-color:#087466}
+h2{font-size:17px;line-height:1.25;margin:0 0 7px}
+.n{font-size:36px;font-weight:700;letter-spacing:-.035em;line-height:1.1;color:#1459ad}
+article+article .n{color:#087466}
+.label{font-size:13px;color:#3a4e65}
+article p{margin:7px 0 0;font-size:14.5px}
+figure{margin:15px 0 18px;padding-bottom:12px;border-bottom:1px solid #ccd6e1}
+.row{display:grid;grid-template-columns:166px 1fr 47px;gap:10px;align-items:center;font-size:13.5px;margin:6px 0}
+.row b{text-align:right;font-variant-numeric:tabular-nums}
+.bar{background:#edf1f5;height:11px}
+.bar div{height:100%;background:#90a4b6}
+.chosen .bar div{background:#087466}
+.chosen{color:#046257;font-weight:650}
+small,footer{display:block;font-size:12.5px;line-height:1.38;color:#435770}
+small{margin:8px 0 0}
+section{margin:13px 0 0}
+aside{margin:14px 0 16px;padding:11px 13px;background:#f2f4f7;font-size:13.5px}
+code{font-size:13px;color:#154984}
+footer{padding-top:10px;border-top:1px solid #ccd6e1;font-size:11.8px}
+a{color:#174d85}
+@media screen and (max-width:650px){main{margin:0;padding:20px}.tiles{grid-template-columns:1fr}header{flex-wrap:wrap}.row{grid-template-columns:125px 1fr 44px}h1{font-size:26px}}
+@media print{body,main{padding:0;margin:0;background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}body{font-size:14.5px;line-height:1.36}article{padding:11px 16px}figure{margin:12px 0}.lead{font-size:17px}}
+</style>
+</head>
+<body><main>
+<header><strong>Dream System &nbsp; / &nbsp; 0.1.1</strong><span>Research preview &nbsp; · &nbsp; Draft</span></header>
+<h1>Toward dream reconstruction<br>Home EEG tells two dreams apart</h1>
+<p class="lead">Given two nights of sleep and two dream reports, can we tell which dream came from which night? Using a headband and an earlier dream diary, Dream System matched both reports correctly in <strong>three out of four pairs.</strong></p>
+<div class="tiles">
+<article><h2>Original home benchmark</h2>
+<div class="between"><span class="n">47 / 63</span><strong>75%</strong></div>
+<div class="label">13 sleepers · 87 home recordings</div>
+<p>Calibration used earlier reports only. EEG processing included recordings from later nights.</p>
+</article>
+<article><h2>Each night read separately</h2>
+<div class="between"><span class="n">28 / 37</span><strong>76%</strong></div>
+<div class="label">7 sleepers · 38 distinct test nights</div>
+<p>Each reading used one night’s EEG and the same records from at least three earlier nights.</p>
+</article>
+</div>
+<p>Requiring more history left 37 pairs from the same development cohort. The original method scored <strong>31/37</strong> on those pairs. Separate readings retained 28 of those successes.</p>
+<figure aria-label="Observed and control percentages on a zero to one hundred percent scale">
+<h2>How often did reassigned EEG match the reports?</h2>
+<div class="row chosen"><span>Correctly aligned EEG</span><div class="bar"><div style="width:75.676%"></div></div><b>75.7%</b></div>
+<div class="row"><span>Order shifts</span><div class="bar"><div style="width:55.744%"></div></div><b>55.7%</b></div>
+<div class="row"><span>Free shuffles</span><div class="bar"><div style="width:48.842%"></div></div><b>48.8%</b></div>
+<small>Exact controls on the 37 pairs kept each sleeper, stage and session together. The fraction reaching 28 matches was .0167 for order shifts and .0023 for free shuffles. The estimates hold the selected model fixed. Pairs share nights.</small>
+</figure>
+<section><h2>What did the system pick up?</h2>
+<p>Using all other diary entries, predicted differences in broad content agreed in direction with blinded AI ratings in 62–67% of pairs. Food and eating drove much of the signal. The six-field subset was selected after inspecting results.</p></section>
+<section><h2>Can it describe a single dream?</h2>
+<p>When asked to name one detail, the experimental reader made 26 supported guesses in 61 home recordings. The diary alone also scored 26. Reliable descriptions remain an open goal.</p></section>
+<aside><strong>Reproduce the paired results</strong> &nbsp; <code>python run.py</code> &nbsp; · &nbsp; Python and NumPy, no GPU needed.<br>For the exact enumeration and reconstruction checks, use <code>python run.py --exact --events</code>.</aside>
+<footer><strong>Hajymyrat (Ata) Geldimuradov · Dream System</strong> &nbsp; Research software and retrospective analysis. The findings await independent confirmation. Derived features and report annotations from <a href="https://doi.org/10.6084/m9.figshare.22147085.v1">LODE, The Language of Dreams</a> by V. Elce, D. Bergamo, G. Avvenuti, M. Bellesi and G. Bernardi, DREAM set 3, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Source authors did not conduct or endorse this analysis. Additional sources for the content map are credited in the data card.</footer>
+</main></body></html>

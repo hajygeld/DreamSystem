@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: >-
+  If you use Dream System, its terms (LICENSE.md, section 4.3) require you to cite it as below,
+  with the version you used.
+title: "Dream System: reading broad differences between dreams from home EEG"
+type: software
+version: 0.1.1
+date-released: 2026-11-16
+authors:
+  - family-names: "Geldimuradov"
+    given-names: "Hajymyrat"
+    alias: "Ata"
+identifiers:
+  - type: doi
+    value: "[DOI ASSIGNED ON DEPOSIT]"
+    description: Persistent identifier of this version
+abstract: >-
+  A frozen, personally calibrated reader that matches dream reports to the nights they came from using about two
+  minutes of EEG before waking, recorded at home with a five-electrode headband, and the sleeper's other dream reports.
+  The package reproduces every reported number from shipped derived inputs and rebuilds those inputs from the public
+  LODE recordings.
+keywords:
+  - dreams
+  - EEG
+  - sleep
+  - neural decoding
+references:
+  - type: data
+    title: "LODE: The Language of Dreams"
+    authors:
+      - name: "Valentina Elce, Damiana Bergamo, Giulia Avvenuti, Michele Bellesi, Giulio Bernardi"
+    identifiers:
+      - type: doi
+        value: 10.6084/m9.figshare.22147085.v1
+    license: CC-BY-4.0

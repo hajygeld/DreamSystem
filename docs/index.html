@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Dream System · Home EEG and dream content</title>
+    <meta
+      name="description"
+      content="Explore the 63 comparisons behind a home EEG study of dream reports. Inspect predictions, controls and the limits of single-night reconstruction."
+    />
+    <meta name="theme-color" content="#090d19" />
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="study.js"></script>
+    <script defer src="scene.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-head">
+      <div class="wrap topbar">
+        <a class="brand" href="#overview"
+          ><img width="36" height="36" src="mark.svg" alt="" />Dream System</a
+        >
+        <nav aria-label="Research sections">
+          <a href="#overview" aria-current="page">Overview</a>
+          <a href="#pairs">Pair explorer</a>
+          <a href="#evidence">Evidence</a>
+          <a href="#details">Reconstruction</a>
+        </nav>
+        <a class="outline compact" href="DreamSystem.zip" download
+          ><span data-icon="download"></span>Research bundle</a
+        >
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <section id="overview" class="view" aria-label="Study overview">
+        <div class="hero">
+          <div id="sky" aria-hidden="true"><canvas id="landscape"></canvas></div>
+          <div class="wrap inset">
+            <h1>Can home EEG tell<br /><em>two dreams apart?</em></h1>
+            <p>
+              Using home EEG and a sleeper’s earlier diary, Dream System matched two dream reports
+              to the right nights in <strong>47 of 63 comparisons.</strong>
+            </p>
+            <div class="actions">
+              <button class="primary" data-try>
+                Try matching a pair <span data-icon="arrow"></span>
+              </button>
+              <button class="text-action" data-tour>
+                <span data-icon="play"></span>How it works
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="wrap first-block">
+          <div class="split">
+            <h2>Study results</h2>
+            <div class="switch" id="compare" role="group" aria-label="Comparison set">
+              <button aria-pressed="true" data-cohort="all">All eligible pairs</button>
+              <button aria-pressed="false" data-cohort="same">Same 37 pairs</button>
+            </div>
+          </div>
+          <div class="grid2" id="scores"></div>
+          <div class="subnotes">
+            <p id="cohort-text" aria-live="polite"></p>
+            <div class="legend">
+              <span><i></i>Matched</span><span><i class="wrong"></i>Missed</span>
+            </div>
+          </div>
+          <div class="callout">
+            <div>
+              <h2>Can it name a detail from one night?</h2>
+              <p>Inspect all 61 predictions and see when EEG changed the diary’s answer.</p>
+            </div>
+            <a class="outline" href="#details"
+              >See the experiment <span data-icon="arrow"></span
+            ></a>
+          </div>
+        </div>
+      </section>
+      <section id="pairs" class="wrap view subpage" aria-labelledby="pair-title" hidden>
+        <h1 id="pair-title">Pair explorer</h1>
+        <p class="lede">
+          Choose two nights from one sleeper. Compare the system’s predicted changes with the
+          reports’ blinded AI ratings.
+        </p>
+        <div class="filters">
+          <label
+            >Reading method<select id="method">
+              <option value="separate">Separate readings</option>
+              <option value="original">Original benchmark</option>
+              <option value="subset">Original · same 37 pairs</option>
+            </select></label
+          >
+          <label>Sleeper<select id="person"></select></label>
+          <label
+            >Outcome<select id="outcome">
+              <option value="all">All outcomes</option>
+              <option value="hit">Matched</option>
+              <option value="miss">Missed</option>
+            </select></label
+          >
+          <button class="text-action reset" id="clear"><span data-icon="reset"></span>Reset</button>
+          <button class="outline compact" data-try>
+            Try a match <span data-icon="arrow"></span>
+          </button>
+        </div>
+        <div id="pair-body"></div>
+      </section>
+      <section id="evidence" class="wrap view subpage" aria-labelledby="evidence-title" hidden>
+        <h1 id="evidence-title">How unusual were 28 matches?</h1>
+        <p class="lede">
+          Dream System matched 28 of 37 pairs when it read each night separately. How often would it
+          do as well if we reassigned the EEG recordings within each sleeper, sleep stage and
+          session?
+        </p>
+        <div class="panel chart">
+          <div class="split">
+            <h2>Exact control distribution</h2>
+            <div class="switch" id="control" role="group" aria-label="Control type">
+              <button aria-pressed="true" data-control="shuffle">Free shuffle</button>
+              <button aria-pressed="false" data-control="shift">Order shift</button>
+            </div>
+          </div>
+          <p id="control-note"></p>
+          <div id="stat-metrics" class="metrics"></div>
+          <div class="small" id="chart-label"></div>
+          <div id="histogram" aria-label="Choose a match count to inspect its upper tail"></div>
+          <div id="ticks" aria-hidden="true"></div>
+          <div class="split slider-head">
+            <label for="cutoff">At least <strong id="cut-label"></strong> matches out of 37</label>
+            <button class="text-action" id="observed">
+              Return to 28 <span data-icon="reset"></span>
+            </button>
+          </div>
+          <input type="range" min="0" max="37" value="28" id="cutoff" />
+          <div id="tail" aria-live="polite"></div>
+        </div>
+        <div class="grid2 notes">
+          <article class="panel">
+            <h2>What was held fixed?</h2>
+            <p>
+              Seven sleepers supplied 38 distinct test nights. Some nights appear in multiple pairs.
+              The exact calculation reassigns each person’s recordings together, preserving shared
+              nights, then combines the seven distributions.
+            </p>
+            <p>
+              These probabilities apply to this selected method. They do not adjust for the earlier
+              search across models.
+            </p>
+          </article>
+          <article class="panel">
+            <h2>How far does it carry?</h2>
+            <p>
+              In the original cohort, 13 people contributed 87 recordings. The separate replay uses
+              a subset of those same people. A blind test with a different recording setup matched
+              19 of 42 pairs, consistent with its controls.
+            </p>
+            <a class="link" href="Methods.txt"
+              >Read the technical note <span data-icon="arrow"></span
+            ></a>
+          </article>
+        </div>
+        <article class="panel content-note">
+          <h2>What changed between dreams?</h2>
+          <p>
+            Using all the other reports, including later nights, the predicted overall change agreed
+            with blinded ratings in 62% of comparisons across ten dimensions and 67% across six. The
+            six were chosen after inspecting the results. Food and eating accounted for much of the
+            signal. These percentages score the direction of a whole profile. Individual details can
+            still be wrong.
+          </p>
+          <p>
+            In the separate replay using earlier nights only, the equivalent counts were 20/37 and
+            25/37. Neither cleared both reassignment controls.
+          </p>
+        </article>
+      </section>
+      <section id="details" class="wrap view subpage" aria-labelledby="detail-title" hidden>
+        <h1 id="detail-title">One night, one detail</h1>
+        <p class="lede">
+          Could EEG improve on the sleeper’s diary alone? In this exploratory test, each method
+          picked one of five details before seeing the report. Each scored 26 out of 61.
+        </p>
+        <div id="detail-body" class="panel"></div>
+        <div class="grid2 notes">
+          <article class="panel">
+            <h2>Why the tie?</h2>
+            <p>
+              EEG corrected one answer and lost another. Always choosing outdoors would score 27/61.
+              A report may support multiple details, or none. Silence about a detail does not
+              establish its absence.
+            </p>
+            <p>
+              Even with hindsight, changing the weight on EEG could never repair 14 of 22 diary
+              misses with a supported alternative under this scoring rule.
+            </p>
+          </article>
+          <article class="panel">
+            <h2>Planted signals</h2>
+            <p>
+              The experimental reader looks for short shared patterns in two timelines. In two
+              simulations, it recovered 60 out of 60 strong, artificially inserted cues in each.
+              Removing the cue dropped the count to 10/60.
+            </p>
+            <p>On actual recordings, reliable single-dream descriptions remain an open question.</p>
+          </article>
+        </div>
+      </section>
+      <noscript
+        ><div class="wrap">
+          Turn on JavaScript for the comparisons or
+          <a href="DreamSystem.pdf">open the one-page overview</a>.
+        </div></noscript
+      >
+    </main>
+    <footer class="wrap">
+      <div class="split">
+        <div><strong>Dream System</strong> <span id="version">0.1.1</span></div>
+        <div class="resources">
+          <a href="DreamSystem.pdf">Study overview <span data-icon="file"></span></a
+          ><a href="Separate-readings.pdf">Replay PDF</a
+          ><button id="cite">Cite &amp; reproduce</button>
+        </div>
+      </div>
+      <p>
+        © 2026 Hajymyrat (Ata) Geldimuradov · Derived comparisons and ratings from
+        <a href="https://doi.org/10.6084/m9.figshare.22147085.v1">LODE</a> by V. Elce, D. Bergamo,
+        G. Avvenuti, M. Bellesi and G. Bernardi,
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Source authors did not
+        conduct or endorse the analysis. <a href="Data-card.txt">Data and additional credits</a> ·
+        <a href="LICENSE.txt">Software terms</a>
+      </p>
+    </footer>
+    <dialog id="modal" aria-labelledby="modal-title">
+      <button class="icon-btn" id="close" aria-label="Close dialog">
+        <span data-icon="close"></span>
+      </button>
+      <div id="modal-content"></div>
+    </dialog>
+  </body>
+</html>

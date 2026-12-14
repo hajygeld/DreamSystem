@@ -1,0 +1,9 @@
+# The raw-recording stage (run_pipeline.py, check_lode.py). Tested with the versions in brackets.
+-r requirements.txt
+torch>=2.4          # [2.11.0+cu128]; install the CUDA build that matches your GPU from pytorch.org
+braindecode>=1.2    # [1.8.1] REVE architecture
+mne>=1.8            # [1.12.1] EDF reading, electrode positions
+scipy>=1.11         # [1.18.1] filters
+transformers>=4.40  # [5.16.1] report text encoder
+huggingface_hub>=0.23  # [1.33.0]
+pandas>=2.0         # check_lode.py only

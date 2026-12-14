@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 386" width="860" height="386" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<title id="t">Dream System: observed scores against reassignment controls</title>
+<desc id="d">Four results from 13 people wearing a home EEG headband: observed scores and reassignment-control bands (mean plus or minus two standard deviations of each control type). The ten-dimension content score overlaps its control band; the bands include no correction for selection.</desc>
+<style>.bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.grid{stroke:#e4e3df}.ref{stroke:#8a8983}.band{fill:#d9d8d2}.tick{stroke:#8a8983}.dot{fill:#2a78d6;stroke:#fcfcfb}@media (prefers-color-scheme: dark){.bg{fill:#1a1a19}.t1{fill:#f0efec}.t2{fill:#c3c2b7}.grid{stroke:#34342f}.ref{stroke:#8f8e86}.band{fill:#44443e}.tick{stroke:#8f8e86}.dot{fill:#3987e5;stroke:#1a1a19}}</style>
+<rect class="bg" width="860" height="386"/>
+<text class="t1" x="24" y="32" font-size="17" font-weight="600">How often the system is right</text>
+<text class="t2" x="24" y="53" font-size="13">Blue: the system. Grey: what it scores when each person's EEG is mixed up among their own nights (mean ± 2 SD).</text>
+<line class="grid" x1="376.0" y1="68" x2="376.0" y2="322" stroke-width="1"/>
+<text class="t2" x="376.0" y="342" font-size="12" text-anchor="middle">40%</text>
+<line class="ref" x1="468.0" y1="68" x2="468.0" y2="322" stroke-width="1" stroke-dasharray="3 3"/>
+<text class="t2" x="468.0" y="342" font-size="12" text-anchor="middle">50%</text>
+<line class="grid" x1="560.0" y1="68" x2="560.0" y2="322" stroke-width="1"/>
+<text class="t2" x="560.0" y="342" font-size="12" text-anchor="middle">60%</text>
+<line class="grid" x1="652.0" y1="68" x2="652.0" y2="322" stroke-width="1"/>
+<text class="t2" x="652.0" y="342" font-size="12" text-anchor="middle">70%</text>
+<line class="grid" x1="744.0" y1="68" x2="744.0" y2="322" stroke-width="1"/>
+<text class="t2" x="744.0" y="342" font-size="12" text-anchor="middle">80%</text>
+<text class="t1" x="24" y="102.0" font-size="14">Which night a dream came from</text>
+<text class="t2" x="24" y="120.0" font-size="12">63 pairs of nights</text>
+<rect class="band" x="347.4" y="98.0" width="317.6" height="14" rx="4"><title>controls: 37% to 71%</title></rect>
+<line class="tick" x1="471.3" y1="98.0" x2="471.3" y2="112.0" stroke-width="2"><title>shuffle control mean 50.4%</title></line>
+<line class="tick" x1="527.5" y1="98.0" x2="527.5" y2="112.0" stroke-width="2"><title>shift control mean 56.5%</title></line>
+<circle class="dot" cx="694.3" cy="105.0" r="7" stroke-width="2"><title>observed 74.6% (47 of 63)</title></circle>
+<text class="t1" x="707.3" y="110.0" font-size="14" font-weight="600">75%</text>
+<text class="t1" x="24" y="164.0" font-size="14">How two dreams differed: what was seen</text>
+<text class="t2" x="24" y="182.0" font-size="12">136 pairs of nights</text>
+<rect class="band" x="339.4" y="160.0" width="257.9" height="14" rx="4"><title>controls: 36% to 64%</title></rect>
+<line class="tick" x1="451.1" y1="160.0" x2="451.1" y2="174.0" stroke-width="2"><title>shuffle control mean 48.2%</title></line>
+<line class="tick" x1="483.6" y1="160.0" x2="483.6" y2="174.0" stroke-width="2"><title>shift control mean 51.7%</title></line>
+<circle class="dot" cx="627.0" cy="167.0" r="7" stroke-width="2"><title>observed 67.3% (91.5 of 136)</title></circle>
+<text class="t1" x="640.0" y="172.0" font-size="14" font-weight="600">67%</text>
+<text class="t1" x="24" y="226.0" font-size="14">How two dreams differed: all ten ratings</text>
+<text class="t2" x="24" y="244.0" font-size="12">138 pairs of nights</text>
+<rect class="band" x="345.8" y="222.0" width="247.2" height="14" rx="4"><title>controls: 37% to 64%</title></rect>
+<line class="tick" x1="452.6" y1="222.0" x2="452.6" y2="236.0" stroke-width="2"><title>shuffle control mean 48.3%</title></line>
+<line class="tick" x1="486.6" y1="222.0" x2="486.6" y2="236.0" stroke-width="2"><title>shift control mean 52.0%</title></line>
+<circle class="dot" cx="578.0" cy="229.0" r="7" stroke-width="2"><title>observed 62.0% (85.5 of 138)</title></circle>
+<text class="t1" x="591.0" y="234.0" font-size="14" font-weight="600">62%</text>
+<text class="t1" x="24" y="288.0" font-size="14">One night on its own</text>
+<text class="t2" x="24" y="306.0" font-size="12">61 nights</text>
+<rect class="band" x="343.9" y="284.0" width="243.8" height="14" rx="4"><title>controls: 37% to 63%</title></rect>
+<line class="tick" x1="449.5" y1="284.0" x2="449.5" y2="298.0" stroke-width="2"><title>shuffle control mean 48.0%</title></line>
+<line class="tick" x1="465.8" y1="284.0" x2="465.8" y2="298.0" stroke-width="2"><title>shift control mean 49.8%</title></line>
+<circle class="dot" cx="611.3" cy="291.0" r="7" stroke-width="2"><title>observed 65.6% (40 of 61)</title></circle>
+<text class="t1" x="624.3" y="296.0" font-size="14" font-weight="600">66%</text>
+</svg>

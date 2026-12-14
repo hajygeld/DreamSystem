@@ -1,0 +1,10 @@
+* text=auto eol=lf
+# Retain the original bytes of all checksummed files on every platform.
+research/** -text
+docs/** -text
+*.png binary
+*.npz binary
+*.zip binary
+*.pdf binary
+docs/study.js linguist-generated=true
+research/Explore-pairs.html linguist-generated=true

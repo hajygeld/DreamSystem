@@ -1,0 +1,90 @@
+{
+  "pairs": {
+    "total": 63,
+    "frozen_all": 47.0,
+    "covered": 37,
+    "people": 7,
+    "frozen_same": 31.0,
+    "independent": 28.0,
+    "half_for_unavailable": 41.0,
+    "per_person_mean": 0.6726190476190476,
+    "leave_one_out": [
+      0.7241379310344828,
+      0.8214285714285714
+    ],
+    "shuffle": {
+      "mean_count": 17.718592964824122,
+      "p": 0.005
+    },
+    "shift": {
+      "mean_count": 20.492462311557787,
+      "p": 0.015
+    }
+  },
+  "singles": {
+    "total": 61,
+    "frozen_all": 40.0,
+    "covered": 48,
+    "people": 13,
+    "frozen_same": 32.0,
+    "independent": 26.0,
+    "half_for_unavailable": 32.5,
+    "per_person_mean": 0.6108058608058607,
+    "leave_one_out": [
+      0.5,
+      0.5853658536585366
+    ],
+    "shuffle": {
+      "mean_count": 22.748743718592966,
+      "p": 0.21
+    },
+    "shift": {
+      "mean_count": 22.99497487437186,
+      "p": 0.2
+    }
+  },
+  "ten": {
+    "total": 62,
+    "frozen_all": 39.0,
+    "covered": 37,
+    "people": 7,
+    "frozen_same": 25.0,
+    "independent": 20.0,
+    "half_for_unavailable": 32.5,
+    "per_person_mean": 0.45238095238095244,
+    "leave_one_out": [
+      0.41379310344827586,
+      0.6428571428571429
+    ],
+    "shuffle": {
+      "mean_count": 17.99497487437186,
+      "p": 0.315
+    },
+    "shift": {
+      "mean_count": 19.738693467336685,
+      "p": 0.51
+    }
+  },
+  "six": {
+    "total": 61,
+    "frozen_all": 37.0,
+    "covered": 37,
+    "people": 7,
+    "frozen_same": 25.0,
+    "independent": 25.0,
+    "half_for_unavailable": 37.0,
+    "per_person_mean": 0.5515873015873015,
+    "leave_one_out": [
+      0.5862068965517241,
+      0.75
+    ],
+    "shuffle": {
+      "mean_count": 17.829145728643216,
+      "p": 0.02
+    },
+    "shift": {
+      "mean_count": 20.668341708542712,
+      "p": 0.12
+    }
+  }
+}

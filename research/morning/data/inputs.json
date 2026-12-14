@@ -1,0 +1,18 @@
+{
+  "frozen": 44,
+  "source": {
+    "Data.zip": "e3029dd9dbe288a297e39dfd50bb6498e31d7d9773677226a01cecbd2f807889",
+    "Records.csv": "a118a66c9aa6fae64964d5ac7cd6a31e63e14c5b3a6138d2473332f3dbbbb5b8",
+    "DREAM-SYSTEM-75-PROTOCOL.md": "54ad2001b47614a023ebe53140b5f69015a0f64c73a7c2f41721cc0e710148d4",
+    "dream_morning_bank.py": "23c310b718fc9a010fa8b434243c70847f6d6c9dabc95b245637df08f321adc5"
+  },
+  "weights": [
+    "509ce1f181ece33dda40271cd8c2518cca84b667a27f193b104effe6762bc3b6",
+    "a666cf29669bbdc23e81f2209fd0a625ac57cd657b39eea61ea390d2157a257d",
+    "9fbc5caf4382079fcf49642cdabe7b5bf241c3ed1c43af285b5235a149bf834a",
+    "52d213749d37a5b6309db0c287b7cbea8a6fab6b33fb7b1f66fd931c8cd8e316",
+    "288067d81b0a76f8414d844d08b7cbea5abc3d0287f7d6a1c082065ca8f59750"
+  ],
+  "bank": "7ffda30fde82b3d26456117d5248e7b4f2c05b86ef143e8a162da40a342f7919",
+  "records": 87
+}

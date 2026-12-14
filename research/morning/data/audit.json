@@ -1,0 +1,12 @@
+{
+  "independent_reads": 85,
+  "masked_reads": 85,
+  "max_delta": 4.336808689942018e-17,
+  "cases": {
+    "pairs": 37,
+    "ten": 37,
+    "six": 37,
+    "singles": 48
+  },
+  "frozen": 44
+}

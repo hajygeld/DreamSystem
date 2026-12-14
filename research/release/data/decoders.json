@@ -1,0 +1,25 @@
+{
+ "note": "SHA-256 of the five released decoder checkpoints (<run>/best.pt); dreamsystem.pipeline checks the weights against these.",
+ "runs": {
+  "run_e84": {
+   "sha256": "509ce1f181ece33dda40271cd8c2518cca84b667a27f193b104effe6762bc3b6",
+   "bytes": 1580696274
+  },
+  "run_e127": {
+   "sha256": "a666cf29669bbdc23e81f2209fd0a625ac57cd657b39eea61ea390d2157a257d",
+   "bytes": 1581485694
+  },
+  "run_e84s1": {
+   "sha256": "9fbc5caf4382079fcf49642cdabe7b5bf241c3ed1c43af285b5235a149bf834a",
+   "bytes": 1581485694
+  },
+  "run_e84s2": {
+   "sha256": "52d213749d37a5b6309db0c287b7cbea8a6fab6b33fb7b1f66fd931c8cd8e316",
+   "bytes": 1581485694
+  },
+  "run_e84s3": {
+   "sha256": "288067d81b0a76f8414d844d08b7cbea5abc3d0287f7d6a1c082065ca8f59750",
+   "bytes": 1581485694
+  }
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "note": "Observed values the package must reproduce exactly. 'score' and 'by_people' were produced by the full research pipeline (not by this package) and are recorded with their sources in TECHNICAL_NOTE.md; the whole-report endpoints, the calibration curve (seed 20261116) and the statement test (repaired held-out rule, release 0.1.1) are recorded from this package.",
+ "score": {
+  "pair_matching/earlier_reports_only": {"correct": 47.0, "n": 63},
+  "pair_matching/all_other_reports": {"correct": 99.5, "n": 140},
+  "pair_profile_seen/all_other_reports": {"correct": 91.5, "n": 136},
+  "pair_profile_ten/all_other_reports": {"correct": 85.5, "n": 138},
+  "pair_profile_seen/earlier_reports_only": {"correct": 37.0, "n": 61},
+  "pair_profile_ten/earlier_reports_only": {"correct": 39.0, "n": 62},
+  "single_night/earlier_reports_only": {"correct": 40.0, "n": 61},
+  "single_night/all_other_reports": {"correct": 55.0, "n": 87},
+  "single_night_full_report/earlier_reports_only": {"correct": 37.0, "n": 61},
+  "single_night_full_report/all_other_reports": {"correct": 58.0, "n": 87}
+ },
+ "by_people": {
+  "single_night/earlier_reports_only": 0.6718,
+  "single_night/all_other_reports": 0.6515,
+  "pair_profile_seen/all_other_reports": 0.6033
+ },
+ "calibration_curve": {"2": 0.5636, "4": 0.6332, "6": 0.6609},
+ "statement_test": {
+  "all_other_reports": {"statements": 522, "became_right": 21, "became_wrong": 74},
+  "earlier_reports_only": {"statements": 330, "became_right": 23, "became_wrong": 43}
+ }
+}
