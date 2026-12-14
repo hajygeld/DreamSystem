@@ -82,7 +82,7 @@ The [research ZIP](docs/DreamSystem.zip) contains the same files as `research/`.
 
 ## Author and reuse
 
-Hajymyrat (Ata) Geldimuradov · Dream System 0.1.1 · Research preview
+Hajymyrat (Ata) Geldimuradov · Dream System 0.1.1
 
 See the [software agreement](LICENSE.md) for citation, attribution and reuse conditions. The [decoder terms](research/REVE-LICENSE.md) and original data licences apply separately. [Citation metadata](CITATION.cff) is included.
 

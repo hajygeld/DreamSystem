@@ -10,7 +10,7 @@ Both LODE rebuilds below rerun the EEG models and reuse the supplied report targ
 
 ## Files you will need
 
-The raw pipeline requires **five decoder checkpoints**. They are several gigabytes in total and are absent from this repository. This preview has no checkpoint download. The DOI in the archived instructions is a placeholder. The [decoder inventory](release/DECODERS.md) describes the training and [decoders.json](release/data/decoders.json) lists the expected hashes.
+The raw pipeline requires **five decoder checkpoints**. The five files total about 7.9 GB. This repository does not include them, and a separate download is pending. The DOI in the archived instructions is a placeholder. The [decoder inventory](release/DECODERS.md) describes the training and [decoders.json](release/data/decoders.json) lists the expected hashes.
 
 ```text
 decoders/

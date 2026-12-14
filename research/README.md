@@ -1,6 +1,6 @@
 # Dream System
 
-Hajymyrat (Ata) Geldimuradov · Research preview 0.1.1
+Hajymyrat (Ata) Geldimuradov · Version 0.1.1
 
 [Study overview](DreamSystem.pdf) · [Inspect the 37 pairs](Explore-pairs.html) · [Model architecture](TECHNICAL_NOTE.md#3-model-architecture) · [Technical note](TECHNICAL_NOTE.md) · [Data sources](DATA_CARD.md)
 

@@ -356,7 +356,7 @@ python trace_pair.py 10 --method original
 </tr>
 </tbody>
 </table></div>
-<p>The last two columns refer to the separate readings. They use 199 draws per control, counting the observed result once in the numerator and denominator. Every row uses earlier reports only. The 62% and 67% estimates in the original preview allowed later reports as well. The <a href="#note">technical note</a> defines the four measures.</p>
+<p>The last two columns refer to the separate readings. They use 199 draws per control, counting the observed result once in the numerator and denominator. Every row uses earlier reports only. The 62% and 67% estimates in the original benchmark allowed later reports as well. The <a href="#note">technical note</a> defines the four measures.</p>
 <h2>Why the exact probabilities differ</h2>
 <p>We first sampled possible reassignments, then counted all of them for the report assignment test. All comparisons for a given sleeper must move together because they share nights. We permuted recordings within each session and sleep stage, either freely or by rotating the recorded sequence. Both rules allow the original ordering. We counted the scores for each sleeper and combined those distributions to obtain the total across all seven.</p>
 <div class="scroll" tabindex="0"><table>
@@ -660,7 +660,7 @@ python trace_pair.py 10 --method original
 <p>The <a href="#note">model architecture</a> describes two paths through the software. Five fine-tuned REVE-large models turn EEG windows into features. M-CLIP encodes the reports you provide. The reader then uses the earlier recordings and reports to personalise its predictions without updating the neural weights.</p>
 <p>Both LODE rebuilds below rerun the EEG models and reuse the supplied report targets. The new-sleeper command also encodes the supplied reports. If you only want to inspect the weights for a benchmark pair, <code>python trace_pair.py 8</code> uses the stored features and requires only NumPy.</p>
 <h2>Files you will need</h2>
-<p>The raw pipeline requires <strong>five decoder checkpoints</strong>. They are several gigabytes in total and are absent from this repository. This preview has no checkpoint download. The DOI in the archived instructions is a placeholder. The decoder inventory (<code>release/DECODERS.md</code>) describes the training and decoders.json (<code>release/data/decoders.json</code>) lists the expected hashes.</p>
+<p>The raw pipeline requires <strong>five decoder checkpoints</strong>. The five files total about 7.9 GB. This repository does not include them, and a separate download is pending. The DOI in the archived instructions is a placeholder. The decoder inventory (<code>release/DECODERS.md</code>) describes the training and decoders.json (<code>release/data/decoders.json</code>) lists the expected hashes.</p>
 <pre><code class="language-text">decoders/
   run_e84/best.pt
   run_e127/best.pt

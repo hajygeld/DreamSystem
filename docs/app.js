@@ -40,8 +40,6 @@
   const tag = (positive, yes = "Matched", no = "Missed") =>
     `<span class="badge ${positive ? "" : "miss"}">${icon(positive ? "check" : "close")}${positive ? yes : no}</span>`;
   const pct = (value, n = 1) => (value * 100).toFixed(n) + "%";
-  const version = "0.1.1" + (study.doi ? "" : " · Research preview");
-  $("version").textContent = version;
 
   function scoreCard(method, same) {
     const replay = method === "separate";
@@ -424,7 +422,7 @@
   }
   $("cite").onclick = () =>
     openDialog(`<h2 id="modal-title">Cite &amp; reproduce</h2>
-    <p>Geldimuradov, Hajymyrat (Ata). Dream System. Version 0.1.1, 2026. ${study.doi ? "https://doi.org/" + study.doi : "Research preview. DOI pending."}</p>
+    <p>Geldimuradov, Hajymyrat (Ata). Dream System. Version 0.1.1, 2026. ${study.doi ? "https://doi.org/" + study.doi : "DOI pending."}</p>
     <p>Extract the bundle and run these commands from its root with Python 3.10 or newer. The included numerical inputs work on CPU.</p>
     <code>python -m pip install -r requirements.txt\npython trace_pair.py 8\npython run.py --exact --events --experiments</code>
     <p class="small">To <a href="Methods.html#recordings">start from raw EEG</a>, you’ll need the original LODE recordings and five decoder checkpoints. The checkpoints are outside this download.</p>

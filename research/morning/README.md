@@ -23,7 +23,7 @@ The reader needs four recordings. With just one test recording available at a ti
 | Did it agree with the six selected ratings? | 25/37 | 25/37 | .020 | .120 |
 | Did one reading point the right way relative to the diary? | 32/48 | 26/48 | .210 | .200 |
 
-The last two columns refer to the separate readings. They use 199 draws per control, counting the observed result once in the numerator and denominator. Every row uses earlier reports only. The 62% and 67% estimates in the original preview allowed later reports as well. The [technical note](../TECHNICAL_NOTE.md) defines the four measures.
+The last two columns refer to the separate readings. They use 199 draws per control, counting the observed result once in the numerator and denominator. Every row uses earlier reports only. The 62% and 67% estimates in the original benchmark allowed later reports as well. The [technical note](../TECHNICAL_NOTE.md) defines the four measures.
 
 ## Why the exact probabilities differ
 
