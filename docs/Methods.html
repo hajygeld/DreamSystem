@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dream System · Methods and results</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="methods.css" />
+  </head>
+  <body>
+    <a class="skip" href="#note">Skip to the study</a>
+    <header>
+      <a href="index.html#evidence">← Interactive study</a>
+      <a href="DreamSystem.zip" download>Download the research files ↓</a>
+    </header>
+    <div class="layout">
+      <nav aria-label="Study guides">
+        <a href="#note">Technical note</a>
+        <a href="#morning">Separate readings</a>
+        <a href="#details">One dream detail</a>
+        <a href="#experiments">Additional experiments</a>
+        <a href="#data">Data and credits</a>
+        <a href="#recordings">From raw EEG</a>
+        <p>File paths refer to the extracted research download.</p>
+        <a href="DreamSystem.pdf">One-page PDF</a>
+      </nav>
+      <main><article id="note"><h1>Dream System 0.1.1</h1>
+<h2>1. What can home EEG tell us about a dream?</h2>
+<p>Take two morning reports and two EEG recordings from the same sleeper. Can we assign both reports to the correct nights? With a diary of earlier dreams, Dream System matched <strong>47 of 63 pairs</strong> from 13 people. We then asked whether the first night’s reading depended on having the second recording. When we processed each recording separately, the system matched <strong>28 of 37 eligible pairs</strong> from seven of the same people.</p>
+<p>On those same 37 pairs the original method matched 31. Processing the recordings separately cost three matches. Both analyses use one development cohort. A separate blind test on different recordings matched 19 of 42 pairs, consistent with its controls.</p>
+<p>Can the system name a detail from one dream before seeing the report? When asked to choose one of five possible details, the diary alone and the diary with EEG each scored 26 out of 61. EEG corrected one answer and turned one correct answer into an error.</p>
+<p>This note covers the full research bundle. File paths start in the directory containing <code>run.py</code>. The historical benchmark in <code>release/</code> remains unchanged. For the current results, scope and corrections, use this note.</p>
+<h2>2. Recordings and eligibility</h2>
+<p>The <a href="https://doi.org/10.6084/m9.figshare.22147085.v1">LODE study</a> recorded sleep at home with a five-electrode dry headband. The electrodes were Fp1, F7, F8, O1 and O2. The device recorded seven voltage differences at 250 Hz. Participants dictated reports in Italian after waking.</p>
+<p>The benchmark includes 87 recordings from 13 sleepers with at least four usable reports each. The stage before awakening was N2 on 48 nights, REM on 36 and N1 on three. Each recording represents a different morning for that sleeper. The analysis uses up to 118 seconds of EEG ending two seconds before the estimated arousal.</p>
+<p>There were 140 pairs from the same sleeper, session and sleep stage. Requiring two reports from before the earlier test night left 63 pairs. Requiring three left 37, drawn from 38 distinct test nights. Five people contributed 50 of the 63 original pairs. A pair of nights counts once even though the assignment determines where both reports go. A night can appear in multiple pairs.</p>
+<h2>3. How a reading is made</h2>
+<p>Five neural decoders process two-second EEG windows. Their outputs and intermediate features yield 15 representations of each recording. We trained the decoders on picture viewing, imagery and cued sleep tasks. Dream reports also entered training through a separate output adapter. That adapter is disabled for this analysis. Joint gradient clipping during training allowed an indirect influence. The decoder inventory (<code>release/DECODERS.md</code>) records the checkpoints and their provenance.</p>
+<p>For each representation, the reader computes four measures of similarity between nights. It removes the fitted contribution of the gap between nights and whether their sleep stages differ. Nine rules turn those similarities into weights for the known diary entries. The reader normalises and averages the weights, then applies them to the known reports after subtracting their mean. The reader code (<code>release/dreamsystem/core.py</code>) specifies the kernels, normalization and weights.</p>
+<p>Each report is represented by a multilingual text embedding mapped into image space. Two fixed directions derived from picture targets give a pair of numbers for each report. We call them scene coordinates. A prediction gives a direction relative to the sleeper’s diary mean. It cannot by itself identify an object or generate report text.</p>
+<p><strong>Original benchmark.</strong> Earlier-only calibration restricts the reports. The EEG preprocessing uses the sleeper’s full series, including later nights. It also removes a trend in night number and clock time estimated from other people in the study.</p>
+<p><strong>Separate readings.</strong> We rebuilt features for each recording in isolation. Each reading uses the current recording, its order and supplied stage, and the same earlier EEG and diary history as its partner. The second test recording cannot enter the first prediction or vice versa. Each recording supplies its own amplitude scale. The reader centres features over the allowed recordings without using other people’s time trends. These changes were tested together. The reader requires four recordings in total, hence the minimum of three earlier entries.</p>
+<p>One night can be read from different amounts of history. Across the paired and single-night tests we checked all 85 distinct combinations of recording and history by masking unavailable inputs and comparing with the single-person reader.</p>
+<h2>4. How we scored the predictions</h2>
+<p><strong>Report assignment.</strong> Subtract the two predictions in a fixed order and subtract the two reports’ coordinates in the same order. A positive dot product favours the true assignment. A negative value favours the swap. Absolute margins below 10⁻¹² earn half credit. The two withheld reports enter at scoring.</p>
+<p><strong>Content differences.</strong> A blinded AI annotator scored each report from 0 to 3 on ten dimensions. The annotator received shuffled codes without EEG, names of participants, night numbers or lab labels. A linear map trained on reports from the other 38 people in the wider benchmark translates the two predicted coordinates into ten rating changes. We compare the predicted change with the difference in ratings scaled by their spread in the training data. Equal profiles have no direction and are omitted. A correct overall direction can contain several wrong statements.</p>
+<p>The ten ratings cover outdoor, institutional and domestic settings, travel, other people, conversation, emotion, eventfulness, work or study, and food. After inspecting results, we examined a subset covering the three settings, travel, other people and food. The six-field score is exploratory. Both profiles are translations of the same coordinate prediction. Food and eating accounted for much of the agreement.</p>
+<p><strong>Diary size.</strong> Five people had enough recordings to test the same 92 pairs with two, four or six calibration reports. For each size, we drew from all other reports 20 times, allowing later nights. Average accuracy rose from 56.4% to 63.3% to 66.1%. This comparison concerns the number of available reports in those five people. It does not predict the gain from recording another night.</p>
+<p><strong>Single-night direction.</strong> We compare a reading with the report’s displacement from the mean of the known diary entries. A positive dot product means that the reading pointed in the correct general direction. Section 6 describes the separate tests that require a specific assertion.</p>
+<h2>5. What happened when the EEG was reassigned?</h2>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th style="text-align:right">Correct assignment</th>
+<th style="text-align:right">Proportion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Original, earlier reports</td>
+<td style="text-align:right">47/63</td>
+<td style="text-align:right">74.6%</td>
+</tr>
+<tr>
+<td>Original, restricted to the separate replay’s pairs</td>
+<td style="text-align:right">31/37</td>
+<td style="text-align:right">83.8%</td>
+</tr>
+<tr>
+<td>Each night read separately</td>
+<td style="text-align:right">28/37</td>
+<td style="text-align:right">75.7%</td>
+</tr>
+<tr>
+<td>Original, all other reports including later nights</td>
+<td style="text-align:right">99.5/140</td>
+<td style="text-align:right">71.1%</td>
+</tr>
+</tbody>
+</table></div>
+<p>For the original 47/63 result, an earlier computational audit reported exact one-sided probabilities of about .0003 for shuffling and .004 for shifting. Those values come from the archived analysis. The exact calculation below concerns the 37 pairs read separately.</p>
+<p>All 28 successful separate assignments were among the original 31 successes. Giving each of the seven sleepers equal weight yields 67.3%. The 75.7% result weights each pair equally.</p>
+<p>For the 37 pairs, we reassigned EEG within each sleeper, stage and session. A free shuffle permits every ordering. A circular shift rotates the recordings in their existing order. Both include unchanged assignments. All comparisons involving the same sleeper are scored together. Combining the seven distributions preserves the dependence between pairs that share nights.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Control for the separate readings</th>
+<th style="text-align:right">Average matched</th>
+<th style="text-align:right">Fraction reaching 28 or more</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Free shuffle</td>
+<td style="text-align:right">48.8%</td>
+<td style="text-align:right">0.00226</td>
+</tr>
+<tr>
+<td>Order shift</td>
+<td style="text-align:right">55.7%</td>
+<td style="text-align:right">0.01669</td>
+</tr>
+</tbody>
+</table></div>
+<p>The fractions are exact one-sided probabilities under those two reassignment rules. They condition on a method selected during development. The project explored 121 ensembles in this cohort. These probabilities do not account for that search or establish performance in a new population.</p>
+<p><code>python run.py</code> recomputes the observed readings and combines the supplied participant histograms. <code>python run.py --exact</code> rebuilds the histograms. <code>--sampled</code> separately runs 199 draws of each kind. The original benchmark’s <code>release/reproduce.py</code> uses its own draws. Its results can differ from the earlier audit probabilities in the archived note. The archived reviews were AI-assisted computational checks. The work has yet to undergo peer review.</p>
+<h2>6. How much content was recovered?</h2>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Prediction</th>
+<th>Diary available</th>
+<th style="text-align:right">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Overall change across ten ratings</td>
+<td>All other reports</td>
+<td style="text-align:right">85.5/138 (62.0%)</td>
+</tr>
+<tr>
+<td>Overall change across the selected six</td>
+<td>All other reports</td>
+<td style="text-align:right">91.5/136 (67.3%)</td>
+</tr>
+<tr>
+<td>Overall change across ten ratings</td>
+<td>Earlier reports, original processing</td>
+<td style="text-align:right">39/62 (62.9%)</td>
+</tr>
+<tr>
+<td>Overall change across the selected six</td>
+<td>Earlier reports, original processing</td>
+<td style="text-align:right">37/61 (60.7%)</td>
+</tr>
+<tr>
+<td>Single-night direction</td>
+<td>Earlier reports, original processing</td>
+<td style="text-align:right">40/61 (65.6%)</td>
+</tr>
+<tr>
+<td>Single-night direction</td>
+<td>Earlier reports, separate processing</td>
+<td style="text-align:right">26/48 (54.2%)</td>
+</tr>
+</tbody>
+</table></div>
+<p>With separate readings, the ten- and six-rating comparisons scored 20/37 and 25/37. Neither passed both sampled controls. The earlier audit considered all 210 possible six-rating subsets. Its adjusted probabilities for the 67.3% result were about .03 and .09. The bundle reproduces the observed score. The historical selection analysis is outside the bundle.</p>
+<p><strong>Presence or absence.</strong> We counted a rating of 2 or 3 as clearly present. The diary predicted presence when more than half of its entries met that threshold. The EEG version adjusted the diary’s log odds using the predicted change. On 522 yes/no statements about the selected six dimensions across 87 nights, using all other diary entries, the diary alone scored 74.7% and the diary with EEG scored 64.6%. EEG corrected 21 statements and changed 74 correct ones to errors. With earlier entries only, accuracy went from 73.0% to 67.0% on 330 statements. Version 0.1.1 calculates the EEG scale using only the allowed calibration set.</p>
+<p><strong>One choice per night.</strong> A different reader looked for six- and twelve-second patterns shared with earlier recordings. It chose one of five possible details. A rating of at least two counted as support. Both the diary and the EEG-assisted reader scored 26/61. Always choosing outdoors scored 27/61. Of 22 diary errors with a supported alternative, 14 could not be fixed by changing the weight on that reader’s EEG scores, even with hindsight. The <a href="#details">reconstruction report</a> explains this bound and the separate simulations.</p>
+<h2>7. Additional experiments</h2>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Finding</th>
+<th>What you can check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Did a longer interval help?</td>
+<td>The last 30, 59 and 118 seconds scored 59.3%, 61.8% and 71.8% using all other reports.</td>
+<td>Recompute the assignments from the alternative LODE features.</td>
+</tr>
+<tr>
+<td>Did the recording setup matter?</td>
+<td>Restricting the input to frontal derivations and 1–25 Hz gave 25.5/54 with earlier reports. The matched unrestricted input scored 40/54.</td>
+<td>Recompute both on the same 80 recordings.</td>
+</tr>
+<tr>
+<td>Did the method work for another sleeper?</td>
+<td>In one person with 72 full-cap nights, it matched 747/1,246 pairs using earlier reports. A simple amplitude measure scored about 57%.</td>
+<td>Sum stage totals and check the stored control distributions.</td>
+</tr>
+<tr>
+<td>What happened in the blind test?</td>
+<td>In SCAN, 10 of 18 participants qualified. Using all other reports, the model matched 19/42 pairs.</td>
+<td>Check the reported fraction. The records and transcripts are excluded.</td>
+</tr>
+<tr>
+<td>Can EEG rank dream richness without a personal diary?</td>
+<td>A separate model ranked 295/482 pairs by complexity or report length across four labs. It ranked 159/255 by element count across three labs.</td>
+<td>Recompute pooled rates and exact conditional probabilities from aggregate counts.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Run <code>python run.py --experiments</code>. The <a href="#experiments">experiment report</a> identifies the inputs, which numbers changed in the replay, and which results are available only in aggregate. The recording comparisons show how this reader behaved when inputs changed. They cannot determine the minimum hardware needed. The richness experiment asks which report contains more material. Identifying its subject is a separate problem.</p>
+<h2>8. What remains unresolved</h2>
+<p>The headband results concern a particular group of people with repeated reports. They do not establish that a model trained on other people can describe a new sleeper’s dream. The blind test did not confirm the pairing result. It also differed in hardware, filtering and diary size, so the cause of the difference remains uncertain.</p>
+<p>Other exploratory tests of recurring people, actions and role assignments did not yield reliable descriptions. A fine-tuning study stopped after 14 of 16 planned variants. Its planned selection and averaging steps were never completed. Those studies are background for the research question and are not part of the executable benchmark.</p>
+<h2>9. Files and scope</h2>
+<ul>
+<li><a href="#data">Data card</a> lists what is included, the sources and what remains private.</li>
+<li><a href="#morning">Separate readings</a> documents the replay, case sheet (<code>morning/data/cases.csv</code>) and exact distributions (<code>morning/data/exact.json</code>).</li>
+<li><a href="#recordings">Recording guide</a> explains the optional raw EEG checks and the separate decoder files.</li>
+<li>Original expected counts (<code>release/expected.json</code>) and sampled results (<code>release/reproduced.json</code>) distinguish benchmark observations from control draws.</li>
+<li>Checksums (<code>SHA256SUMS.txt</code>) cover the distributed files. The original benchmark’s internal ledger references describe its development history. No private ledger is needed for the checks listed here.</li>
+</ul>
+<p>The original note (<code>release/TECHNICAL_NOTE.md</code>) predates the separate replay. Two points need clarification. The 47/63 assignment result used earlier reports only. The 62% and 67% content comparisons also used later reports. The electrode and filter results in the original section 7 describe this model’s sensitivity to those changes. They do not establish a hardware requirement.</p>
+</article>
+<article id="morning"><h1>Reading each morning separately</h1>
+<p><a href="Separate-readings.pdf">One-page report</a> · <a href="Explore-pairs.html">All 37 comparisons</a> · Case sheet (<code>morning/data/cases.csv</code>) · Exact distributions (<code>morning/data/exact.json</code>) · Study plan (<code>morning/DREAM-SYSTEM-75-PROTOCOL.md</code>)</p>
+<p>Could we have made the first reading before the second night happened? In the original analysis, we used only earlier diary entries for the main comparison, but EEG from later nights helped set the scale of the signal. Here we went back to all 87 recordings and processed them one at a time.</p>
+<h2>What each prediction could use</h2>
+<p>For both nights in a pair, we stopped the diary and the EEG history just before the earlier night. We then added only the recording to be read, its position in the series and its supplied sleep stage. A night can appear in several pairs with different amounts of history.</p>
+<p>Each recording supplied its own amplitude scale. We kept the five decoders, recalculated the combined features over the permitted recordings and centred the features within that sleeper. We omitted the time trends estimated from other participants in the original benchmark. These changes were tested together.</p>
+<p>The reader needs four recordings. With just one test recording available at a time, that leaves a minimum of three earlier nights. Of the original 63 pairs, 37 met this requirement. They span 38 test nights from seven sleepers. Across the paired and single-night tests, we checked all 85 distinct combinations of night and history against the single-person reader. Masking unavailable inputs left the predictions unchanged.</p>
+<h2>Results on the same nights</h2>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th style="text-align:right">Original method</th>
+<th style="text-align:right">Separate readings</th>
+<th style="text-align:right">Shuffle <em>p</em></th>
+<th style="text-align:right">Order shift <em>p</em></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Which report belonged to which night?</td>
+<td style="text-align:right">31/37</td>
+<td style="text-align:right"><strong>28/37</strong></td>
+<td style="text-align:right">.005</td>
+<td style="text-align:right">.015</td>
+</tr>
+<tr>
+<td>Did the predicted change agree with the ten ratings?</td>
+<td style="text-align:right">25/37</td>
+<td style="text-align:right">20/37</td>
+<td style="text-align:right">.315</td>
+<td style="text-align:right">.510</td>
+</tr>
+<tr>
+<td>Did it agree with the six selected ratings?</td>
+<td style="text-align:right">25/37</td>
+<td style="text-align:right">25/37</td>
+<td style="text-align:right">.020</td>
+<td style="text-align:right">.120</td>
+</tr>
+<tr>
+<td>Did one reading point the right way relative to the diary?</td>
+<td style="text-align:right">32/48</td>
+<td style="text-align:right">26/48</td>
+<td style="text-align:right">.210</td>
+<td style="text-align:right">.200</td>
+</tr>
+</tbody>
+</table></div>
+<p>The last two columns refer to the separate readings. They use 199 draws per control, counting the observed result once in the numerator and denominator. Every row uses earlier reports only. The 62% and 67% estimates in the original preview allowed later reports as well. The <a href="#note">technical note</a> defines the four measures.</p>
+<h2>Why the exact probabilities differ</h2>
+<p>We first sampled possible reassignments, then counted all of them for the report assignment test. All comparisons for a given sleeper must move together because they share nights. We permuted recordings within each session and sleep stage, either freely or by rotating the recorded sequence. Both rules allow the original ordering. We counted the scores for each sleeper and combined those distributions to obtain the total across all seven.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Control</th>
+<th style="text-align:right">Average correct</th>
+<th style="text-align:right">Exact probability of 28 or more</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shuffle</td>
+<td style="text-align:right">48.8%</td>
+<td style="text-align:right">.00226</td>
+</tr>
+<tr>
+<td>Order shift</td>
+<td style="text-align:right">55.7%</td>
+<td style="text-align:right">.01669</td>
+</tr>
+</tbody>
+</table></div>
+<p>The seven sleepers scored 7/8, 4/4, 0/1, 4/4, 7/9, 1/2 and 5/9. Giving each person equal weight yields 67.3%. Counting each pair equally yields 75.7%. Leaving out one person at a time gives 72.4% to 82.1% by pair. The controls hold the chosen model fixed. They do not account for the earlier search over models in this cohort.</p>
+<h2>Reproduction</h2>
+<p>From the bundle root, <code>python run.py</code> checks the readings and combines the stored distributions. Use <code>python run.py --sampled --exact</code> to repeat the sampled comparisons and regenerate the exact distributions. The <a href="#recordings">recording guide</a> explains the optional rebuild from EDF files.</p>
+<p>The case sheet (<code>morning/data/cases.csv</code>) uses zero-based row numbers in the original benchmark. A second index of −1 denotes a single night. Empty separate scores mark cases with too little history. The <a href="#data">data card</a> describes the feature bank and credits the LODE study. Input hashes (<code>morning/data/inputs.json</code>) identify the research inputs. Package hashes (<code>SHA256SUMS.txt</code>) cover the distributed files.</p>
+<a class="back" href="#note">Back to the technical note ↑</a></article>
+<article id="details"><h1>Can the EEG tell us one detail about a dream?</h1>
+<p>Initial study plan (<code>reconstruction/DREAM-SYSTEM-71-PROTOCOL.md</code>) · Revised study plan (<code>reconstruction/DREAM-SYSTEM-74-PROTOCOL.md</code>) · Weight calculation (<code>reconstruction/DREAM-SYSTEM-74-DIAGNOSTIC.md</code>) · Expected home results (<code>reconstruction/data/checks.json</code>)</p>
+<p>We asked the reader to choose one detail for each of 61 home recordings. It could choose an outdoor setting, an institutional setting, a domestic setting, travel or food. A choice counted as supported if a blinded annotator rated it at least 2 on a scale of 0 to 3. Several details could be supported at once. An unmentioned detail could have been absent or simply left out of the report.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th style="text-align:right">Supported choices</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Always choose outdoors</td>
+<td style="text-align:right">27/61</td>
+</tr>
+<tr>
+<td>Choose the highest average rating in the earlier diary</td>
+<td style="text-align:right">26/61</td>
+</tr>
+<tr>
+<td>Adjust the diary prediction with EEG</td>
+<td style="text-align:right">26/61</td>
+</tr>
+</tbody>
+</table></div>
+<p>The EEG changed four answers. It corrected one, spoiled one and made no difference to the score on the other two. Thirteen reports supported none of the five choices. The reader had to choose anyway.</p>
+<h2>What the EEG reader looked for</h2>
+<p>The first version averaged over each earlier recording. The revision kept the timing of both recordings and compared short intervals, looking for similar patterns lasting six or twelve seconds. It used band power from shared sensors and features from the neural decoders. The model adjusted for other rated fields, sleep stage and time between recordings. It used the rating for other people only in this adjustment.</p>
+<p>Only earlier reports were available to the reader. Later EEG could enter the initial scaling of decoder features. The <a href="#morning">separate morning analysis</a> used a different procedure.</p>
+<p>With 99 draws of each kind, the one-sided probabilities for the revised home score were .82 after shuffling EEG recordings, .65 after rotating them and .64 after scrambling the timelines.</p>
+<h2>Would giving EEG more weight help?</h2>
+<p>The diary missed 35 times. On 22 of those nights, at least one available choice had support. For each of those nights we let the reader use the true answer to choose the best possible positive multiplier on its EEG adjustment. A supported choice needed only to tie for first place.</p>
+<p>On <strong>14 of those 22 nights</strong>, no multiplier could put a supported detail first. Changing the weight scales all five adjustments together. If a stronger rival benefits more, turning up the EEG contribution cannot reverse their order. This calculation applies to the particular scores used here.</p>
+<h2>Tests with known events</h2>
+<p>We inserted a strong repeating pattern into artificial feature sequences. The revised reader recovered 60/60 cues in each of two designs. After scrambling time, the median counts fell to 32 and 38. With no cue, the score was 10/60. The first reader had scored 13/60 on the first design. These simulations test whether the method can find a known pattern when one is present.</p>
+<h2>What the download reproduces</h2>
+<p>Run <code>python run.py --events</code> from the bundle root. It uses derived home comparisons (<code>reconstruction/data/home_events.npz</code>) to check the revised reader, the controls and the calculation above. It also runs the artificial tests. See the <a href="#data">data card</a> for inputs and source credits.</p>
+<p>The wider study included 276 predictions from 50 people across six studies, including these home recordings. The first reader scored 65/276. The revised reader and the strongest diary rule both scored 82/276. A second implementation found two choices separated by just 5.6 × 10⁻¹⁷. Treating differences up to 10⁻¹⁰ as ties and choosing in field order changed the revised total to 81. The home score stayed at 26.</p>
+<p>Across the six studies, 87 diary misses had no supported alternative. Of the remaining 107, the weighting calculation ruled out a correction for 73. The wider results and the initial reader are historical comparisons. The download contains the home subset and the revised reader.</p>
+<a class="back" href="#note">Back to the technical note ↑</a></article>
+<article id="experiments"><h1>Recording conditions and results from other studies</h1>
+<p>Run <code>python run.py --experiments</code> from the directory containing <code>run.py</code>. The recording tests start with derived EEG features and compute the pair assignments. Other studies contribute only aggregate statistics. The tables below specify what each calculation starts from.</p>
+<h2>How much EEG was available?</h2>
+<p>We changed the interval before awakening, recalculated each sleeper’s typical channel amplitude and ran the five decoders again. The supplied matrices contain the resulting features. The script uses the original reader to calculate each score. “Earlier” restricts the diary to entries before both nights. The EEG processing still uses the sleeper’s full series.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Interval</th>
+<th style="text-align:right">All other reports, 140 pairs</th>
+<th style="text-align:right">Earlier reports, 63 pairs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Last 30 seconds</td>
+<td style="text-align:right">83 (59.3%)</td>
+<td style="text-align:right">42.5 (67.5%)</td>
+</tr>
+<tr>
+<td>Last 59 seconds</td>
+<td style="text-align:right">86.5 (61.8%)</td>
+<td style="text-align:right">43 (68.3%)</td>
+</tr>
+<tr>
+<td>First 59 seconds of the two-minute interval</td>
+<td style="text-align:right">95 (67.9%)</td>
+<td style="text-align:right">42.5 (67.5%)</td>
+</tr>
+<tr>
+<td>Full interval, up to 118 seconds</td>
+<td style="text-align:right">100.5 (71.8%)</td>
+<td style="text-align:right">47 (74.6%)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The longer interval did best here. The first half also outscored the last half with all other reports. The comparison leaves open whether the amount of EEG or its timing mattered more. In a separate exploratory test on the 72-night participant, longer intervals beyond two minutes did not improve the score.</p>
+<p><strong>Why 100.5 here and 99.5 in the main benchmark?</strong> The duration and filter experiments used a fresh feature extraction, labelled <code>AS-IS</code> in the output. Their unrestricted reference differs by one pair credit from the archived feature bank when later reports are allowed. Both give 47/63 with earlier reports. All comparisons below use a reference from the same extraction and the same eligible recordings. The experiment reruns scoring, not the historical extraction or its 300 shuffles.</p>
+<h2>What changed when we filtered the signals?</h2>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Input across 87 recordings</th>
+<th style="text-align:right">All other reports</th>
+<th style="text-align:right">Earlier reports</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unrestricted reference</td>
+<td style="text-align:right">100.5/140</td>
+<td style="text-align:right">47/63</td>
+</tr>
+<tr>
+<td>1–25 Hz</td>
+<td style="text-align:right">83/140</td>
+<td style="text-align:right">37.5/63</td>
+</tr>
+<tr>
+<td>Low-pass at 25 Hz</td>
+<td style="text-align:right">90/140</td>
+<td style="text-align:right">38/63</td>
+</tr>
+<tr>
+<td>Low-pass at 35 Hz</td>
+<td style="text-align:right">96/140</td>
+<td style="text-align:right">46/63</td>
+</tr>
+<tr>
+<td>High-pass at 1 Hz</td>
+<td style="text-align:right">87/140</td>
+<td style="text-align:right">37.5/63</td>
+</tr>
+<tr>
+<td>Only 25–45 Hz</td>
+<td style="text-align:right">76/140</td>
+<td style="text-align:right">36/63</td>
+</tr>
+<tr>
+<td>Only 12–25 Hz</td>
+<td style="text-align:right">75/140</td>
+<td style="text-align:right">34/63</td>
+</tr>
+<tr>
+<td>Below 12 Hz</td>
+<td style="text-align:right">85/140</td>
+<td style="text-align:right">32.5/63</td>
+</tr>
+</tbody>
+</table></div>
+<p>Restricting the signal to 1–25 Hz reduced the number of correct assignments in both tests. A 35 Hz low-pass filter retained 46 of 63 credits. These are observations about an existing decoder operating on altered inputs. They cannot isolate which frequencies carry information about the dream.</p>
+<h2>Which electrodes were available?</h2>
+<p>We kept recordings with usable derivations of the requested kind and required at least four recordings per person. For each subset we rebuilt the centring and time correction using the retained recordings. “Posterior” below means voltage differences that include an occipital electrode. Some also include a frontal electrode.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Same recordings for each comparison</th>
+<th style="text-align:right">All other reports</th>
+<th style="text-align:right">Earlier reports</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reference for the frontal subset, 80 recordings</td>
+<td style="text-align:right">86.5/121</td>
+<td style="text-align:right">40/54</td>
+</tr>
+<tr>
+<td>Frontal only</td>
+<td style="text-align:right">70/121</td>
+<td style="text-align:right">28/54</td>
+</tr>
+<tr>
+<td>Frontal only, 1–25 Hz</td>
+<td style="text-align:right">64.5/121</td>
+<td style="text-align:right">25.5/54</td>
+</tr>
+<tr>
+<td>Reference for the posterior subset, 74 recordings</td>
+<td style="text-align:right">84/118</td>
+<td style="text-align:right">40/53</td>
+</tr>
+<tr>
+<td>Posterior only</td>
+<td style="text-align:right">76/118</td>
+<td style="text-align:right">28/53</td>
+</tr>
+</tbody>
+</table></div>
+<p>We reconstructed the scoring step for the restricted subsets. Three conditions differ slightly from the historical results. The original log recorded 69/121 and 27/54 for frontal only, 63.5/121 for frontal with filtering, and 76.5/118 for posterior only. The largest discrepancy is one pair credit. Its cause remains unresolved. The tables use the executable replay. We omit the historical significance estimates because they refer to different scores.</p>
+<p>Both channel restrictions lost matches on the earlier-report test. This could reflect lost signal, a decoder unfamiliar with the modified inputs, or both. The tests cannot establish a required electrode layout or predict a new device’s accuracy.</p>
+<h2>Ranking richness across labs</h2>
+<p>A separate ridge regression used 20 EEG band-power features. It was trained on report word count in the Turku REM study. For each test sleeper, the model ranked dreams within the same sleep stage. There were no personal calibration reports. This analysis asks which report contains more material. A model can get that ordering right without identifying the subject of either report.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Test lab</th>
+<th style="text-align:right">Report length or rated complexity</th>
+<th style="text-align:right">Blinded element count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DATA1</td>
+<td style="text-align:right">121/194</td>
+<td style="text-align:right">No element test</td>
+</tr>
+<tr>
+<td>Kumral</td>
+<td style="text-align:right">9/19</td>
+<td style="text-align:right">9/18</td>
+</tr>
+<tr>
+<td>LODE</td>
+<td style="text-align:right">84/148</td>
+<td style="text-align:right">85/142</td>
+</tr>
+<tr>
+<td>Zhang</td>
+<td style="text-align:right">81/121</td>
+<td style="text-align:right">65/95</td>
+</tr>
+<tr>
+<td>Pooled</td>
+<td style="text-align:right"><strong>295/482 (61.2%)</strong></td>
+<td style="text-align:right"><strong>159/255 (62.4%)</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>The first test used the study’s complexity rating in DATA1 and word counts elsewhere. The second counted characters, places, objects and actions in three studies. Both use N2, N3 and REM. Tied targets do not contribute a pair. The element test used a different set of pairs. The difference between the two percentages is not a measured improvement.</p>
+<p><strong>Exact checks from aggregate counts.</strong> The package contains the number of concordant pairs in each lab and the frequency of each pattern of tied target values within sleepers and stages. No predicted scores were tied within those groups. Conditional on those scores, arrange the target values in prediction order. Every distinct arrangement is equally likely under exchangeability within that group. The script counts the arrangements yielding each possible number of concordant pairs, then combines the distributions across groups. This preserves the dependence between pairs sharing reports.</p>
+<p>The exact one-sided probabilities are <strong>.000504</strong> for the four-lab comparison and <strong>.001762</strong> for element counts. The earlier reports quoted sampled probabilities of .0006 and .0014. Counting all arrangements removes the uncertainty from drawing a random sample of them. It does not adjust for past model selection. This bundle checks the arithmetic and null distributions. Rebuilding the individual predictions would require the original study features, training data and report measures.</p>
+<h2>The other sleep recordings</h2>
+<p><strong>101 Nights.</strong> One sleeper contributed 72 nights with a morning report, recorded with a 58-site cap. The reader used earlier reports only. The 747 correct assignments came from N1 (19/28), N2 (699/1,176), N3 (24/36) and REM (5/6). The pooled result is 60.0%. These pairs overlap heavily. The 1,246 comparisons describe one person.</p>
+<p>Eleven of 500 within-stage shuffles equalled or beat 747, giving a one-sided probability of 12/501. Two of the 71 nonzero shifts of the whole series did so. Including the observed ordering gives 3/72. The files contain stage totals and frequency tables of control scores, with two units per pair credit. The script checks these totals and probabilities without individual predictions. An earlier diagnostic using only amplitude scored about 57%, so the result does not establish which EEG features carried the association.</p>
+<p><strong>SCAN.</strong> Of 18 people, ten had enough reports for the main analysis. The study used two to four frontal and central channels filtered to 1–25 Hz. With all other reports available the model matched 19/42 pairs (45.2%). The reported control means were 46.9% for free shuffles and 44.7% for shifts, with one-sided probabilities of .65 and .53. The blind test did not confirm the result. The summary contains no transcripts, individual features or assignment draws. Its proportion can be checked from the reported count.</p>
+<h2>Files</h2>
+<p>Scoring code (<code>experiments/checks.py</code>) uses LODE features (<code>experiments/data/recordings.npz</code>), richness totals (<code>experiments/data/richness.json</code>) and external study totals (<code>experiments/data/external.json</code>). The source fingerprints (<code>experiments/data/sources.json</code>) identify the three upstream feature caches. They are not required to run the analysis. See the <a href="#data">data card</a> for credits and disclosure limits.</p>
+<a class="back" href="#note">Back to the technical note ↑</a></article>
+<article id="data"><h1>Data used in the Dream System studies</h1>
+<p>The home study covers <strong>87 recordings from 13 people</strong>. The same recordings appear in several analyses. You can trace a night from the original benchmark through the separate readings, detail forecasts and recording comparisons using the row numbers in the benchmark bank. The other studies supply summary statistics and fitted coefficients.</p>
+<h2>What is in the download?</h2>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Benchmark bank (<code>release/data/headband_v1.npz</code>)</td>
+<td>Fifteen EEG representations, report embeddings, two scene coordinates, ten report ratings, calibration maps and the 140 possible comparisons. The array dictionary (<code>release/data/DATA_CARD.md</code>) gives shapes and units.</td>
+</tr>
+<tr>
+<td>Pipeline assets (<code>release/data/pipeline_assets.npz</code>)</td>
+<td>Fixed projections and calibration information for the optional recording pipeline.</td>
+</tr>
+<tr>
+<td>Separate readings (<code>morning/data/bank.npz</code>)</td>
+<td>Features computed from each recording in isolation, including outputs used to recompute the combined prediction for each allowed history.</td>
+</tr>
+<tr>
+<td>Case sheet (<code>morning/data/cases.csv</code>)</td>
+<td>Original and separate scores for each comparison and each single night. Row indices start at zero. A second index of −1 denotes a single night.</td>
+</tr>
+<tr>
+<td>Detail forecasts (<code>reconstruction/data/home_events.npz</code>)</td>
+<td>Similarities between short intervals of the home recordings, indices for recording reassignments and results of scrambling the order of intervals.</td>
+</tr>
+<tr>
+<td>Recording comparisons (<code>experiments/data/recordings.npz</code>)</td>
+<td>Sixteen feature matrices, three sets of row indices and three matrices for centring and time correction. The full set has 87 recordings. The frontal and posterior subsets have 80 and 74.</td>
+</tr>
+<tr>
+<td><a href="#experiments">Other studies</a></td>
+<td>Counts and distributions for the richness, 101 Nights and SCAN checks. Readers can verify the calculations described there. The individual records needed to refit those studies are absent.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The interactive viewer displays derived scores, sleep stages, night numbers and ratings. Sleeper numbers run from 1 to 13 in both viewers. They correspond to the order of the public study identifiers in the benchmark bank.</p>
+<h2>Reports and privacy</h2>
+<p>The files contain no EEG waveforms or verbatim dream transcripts. Public study identifiers remain in the numerical data, so a row can be linked to a source record. Embeddings and annotations retain information about what someone reported. Treat the data accordingly.</p>
+<p>A blinded AI annotator rated the reports from 0 to 3 on ten dimensions. The annotation section (<code>release/TECHNICAL_NOTE.md</code>) describes the task. The supplied ratings remain fixed when you run the checks. The mapping from scene coordinates to ratings excludes the person being scored. The optional pipeline uses a separate map for new sleepers.</p>
+<h2>Sources and changes</h2>
+<p>The home recordings and reports come from <a href="https://doi.org/10.6084/m9.figshare.22147085.v1">LODE, The Language of Dreams</a> by Valentina Elce, Damiana Bergamo, Giulia Avvenuti, Michele Bellesi and Giulio Bernardi. Dream System computed EEG features, report representations, annotations, comparisons and controls from those records.</p>
+<p>The maps relating coordinates to content ratings also draw on <a href="https://doi.org/10.6084/m9.figshare.22226692">Zhang and Wamsley</a>, the <a href="https://doi.org/10.6084/m9.figshare.22210684">Oudiette N1 study by Lacaux and colleagues</a> and <a href="https://doi.org/10.60493/31mg4-mfq53">Kumral and colleagues</a>. The four datasets are distributed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The original researchers did not conduct or endorse this analysis.</p>
+<p>The <a href="LICENSE.txt">software agreement</a> covers the Dream System code. The <a href="REVE-LICENSE.txt">decoder terms</a> and original data licences apply separately.</p>
+<a class="back" href="#note">Back to the technical note ↑</a></article>
+<article id="recordings"><h1>Working from the EEG recordings</h1>
+<p>Run commands from the folder containing <code>run.py</code>. If you want to check the reported scores, start with <code>python run.py</code>. The numerical features in the download are enough for that. The following steps are for researchers who want to extract features again or try the reader with their own recordings.</p>
+<h2>Files you will need</h2>
+<p>The raw pipeline requires <strong>five decoder checkpoints</strong>. They are several gigabytes in total and are absent from this repository. This preview has no checkpoint download. The DOI in the archived instructions is a placeholder. The decoder inventory (<code>release/DECODERS.md</code>) describes the training and decoders.json (<code>release/data/decoders.json</code>) lists the expected hashes.</p>
+<pre><code class="language-text">decoders/
+  run_e84/best.pt
+  run_e127/best.pt
+  run_e84s1/best.pt
+  run_e84s2/best.pt
+  run_e84s3/best.pt
+</code></pre>
+<p>Install the extra dependencies with <code>python -m pip install -r release/requirements-pipeline.txt</code>. Use a CUDA GPU if available. The commands also accept <code>--device cpu</code>. The recording pipeline needs the REVE electrode positions, and encoding new reports needs M-CLIP. The first use can require a network connection to fetch these files. Review the <a href="REVE-LICENSE.txt">decoder terms</a> before working with participant data.</p>
+<h2>Two ways to check the LODE recordings</h2>
+<p>Download the original <code>Records.csv</code> and <code>Data.zip</code> from <a href="https://doi.org/10.6084/m9.figshare.22147085.v1">LODE</a> into the same directory. Keep the original archive for the separate readings. For the original benchmark, also extract it so that <code>Data/PSG/</code> is next to <code>Records.csv</code>.</p>
+<p><strong>Original benchmark.</strong> The checker reads the unpacked EDF files, compares each reconstructed feature view with the benchmark bank and verifies the endpoint counts. It uses the stored report targets.</p>
+<pre><code class="language-sh">python release/check_lode.py --lode /path/to/LODE --weights /path/to/decoders --out lode-check.json
+</code></pre>
+<p><strong>Separate morning readings.</strong> This check verifies the source files and reads each recording from <code>Data.zip</code> in isolation. It compares the new features with the separate bank before scoring. As in the original benchmark, it uses the supplied sleep stages and report targets.</p>
+<pre><code class="language-sh">python run.py --lode /path/to/LODE --weights /path/to/decoders
+</code></pre>
+<p>The <a href="#experiments">recording experiments</a> start from their own feature matrices. Neither raw check rebuilds those alternative matrices.</p>
+<h2>A new sleeper</h2>
+<p>Use a separate directory for each person. Each EDF file must end at the awakening. Supply the stage before waking and a night number in chronological order. The report column accepts text or a path to a UTF-8 text file. Leave it blank for a night you want the reader to predict. Use <code>none</code> for an awakening without a dream, which contributes only to the amplitude estimate.</p>
+<pre><code class="language-csv">edf,night,stage,report
+01.edf,1,N2,01.txt
+02.edf,2,REM,02.txt
+03.edf,3,N2,03.txt
+04.edf,4,N2,
+</code></pre>
+<p>Save the table as <code>nights.csv</code> next to the recordings. This example uses four usable recordings and three earlier reports. At least four usable recordings are required, with at least two eligible reports for each prediction.</p>
+<pre><code class="language-sh">python release/run_pipeline.py nights.csv --weights /path/to/decoders --condition earlier
+</code></pre>
+<p>The default is to use all other reports. The <code>earlier</code> option restricts the diary, while EEG processing still uses the series together. This runner centres features within the person. The original benchmark also removed time trends estimated from other participants. Centring alone gave 46/63 with earlier reports and 95/140 with all other reports on the benchmark. See the pipeline reference (<code>release/PIPELINE.md</code>) for channel exclusions, reference and mains frequency settings.</p>
+<p>The program writes <code>reading.json</code> and caches features in <code>features.npz</code> beside the table. Keep both private. Read the output as an estimate of how a dream differed from the person’s usual reports. In the home study, the diary alone did as well as the experimental EEG reader when each had to name one detail.</p>
+<a class="back" href="#note">Back to the technical note ↑</a></article></main>
+    </div>
+    <footer>
+      <a href="#note">Back to the technical note ↑</a>
+      <span>Hajymyrat (Ata) Geldimuradov · Dream System 0.1.1</span>
+    </footer>
+  </body>
+</html>

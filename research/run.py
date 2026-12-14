@@ -42,6 +42,11 @@ def main():
         help="rebuild all exact morning assignment histograms (several minutes)",
     )
     parser.add_argument(
+        "--experiments",
+        action="store_true",
+        help="rescore recording conditions and check aggregate results from other studies",
+    )
+    parser.add_argument(
         "--events", action="store_true", help="also run the home detail and synthetic event checks"
     )
     parser.add_argument(
@@ -80,6 +85,10 @@ def main():
         from reconstruction import events
 
         events.run()
+    if args.experiments:
+        from experiments import checks
+
+        checks.run()
     print("\nAll requested checks passed.")
 
 

@@ -1,39 +1,40 @@
 # Dream System
 
-**Can home EEG tell two dreams apart?** Using each sleeper’s earlier diary, Dream System matched both dream reports to the right nights in **47 of 63 comparisons**. When each recording was processed separately, it matched **28 of 37** eligible pairs.
+**Can home EEG tell two dreams apart?** Given a sleeper’s earlier diary, Dream System matched two dream reports to the right nights in **47 of 63 comparisons**. When we processed each recording separately, the system matched **28 of 37 eligible pairs**.
 
-[Study overview](docs/DreamSystem.pdf) · [Interactive study](#explore-the-study) · [Methods](research/release/TECHNICAL_NOTE.md) · [Reproduce the results](#reproduce-the-results) · [Citation](CITATION.cff)
+[One-page overview](docs/DreamSystem.pdf) · [Explore the study](#explore-the-study) · [Technical note](research/TECHNICAL_NOTE.md) · [Reproduce the results](#reproduce-the-results) · [Citation](CITATION.cff)
 
-![Dream System’s interactive home EEG study, with the original and separate-reading results](preview.png)
+![The interactive study compares the original benchmark with readings made one night at a time](preview.png)
 
 ## Explore the study
 
-Download or clone this repository and open [docs/index.html](docs/index.html) in a browser. Keep the files in that folder together. The interactive study works offline.
+Clone or download the repository and open [docs/index.html](docs/index.html) in a browser. Keep the folder together. The study works offline.
 
-- **Try matching a pair.** Compare the EEG predictions with two sets of blinded ratings, choose a report, then reveal the actual pairing.
-- **Inspect the predictions.** Select a sleeper, a pair and a reading method. Switch between correct and missed assignments.
-- **Check the evidence.** Explore the exact distribution of scores when the EEG recordings are reassigned within each sleeper, stage and session.
-- **Examine single nights.** Compare all 61 attempts to name one detail using the diary alone or the diary with EEG.
+Try assigning two reports to their nights, then reveal the answer. The pair explorer shows every match and miss. You can switch between the two methods, inspect the predictions for each sleeper and see how often reassigning EEG would produce a result as good as the observed one.
 
-## What the results mean
+## Two ways to read the same nights
 
-The study uses 87 home recordings from 13 participants in [LODE, The Language of Dreams](https://doi.org/10.6084/m9.figshare.22147085.v1). Dream System uses up to 118 seconds of EEG near awakening and earlier diary entries to predict two broad scene coordinates. The two test reports are withheld until scoring, when the system compares the two possible assignments.
+The [LODE study](https://doi.org/10.6084/m9.figshare.22147085.v1) provided 87 home recordings from 13 people. Dream System uses up to 118 seconds of EEG near awakening and a personal diary to predict two broad scene coordinates. We withhold both test reports until scoring. The closer of the two possible assignments wins.
 
 | Reading method | Sleepers | Matched pairs |
 |---|---:|---:|
 | Original benchmark | 13 | 47/63 (74.6%) |
-| Original benchmark on the subset below | 7 | 31/37 (83.8%) |
+| Original method on the 37 pairs below | 7 | 31/37 (83.8%) |
 | Each recording read separately | 7 | 28/37 (75.7%) |
 
-The original method processes EEG across the sleeper’s full series. The [separate replay](research/morning/README.md) uses the same earlier history for both nights. Each reading has access to its own recording and at least three earlier nights. It cannot access the other test recording. Free shuffles averaged 48.8% correct (exact *p* = .0023) and order shifts averaged 55.7% (*p* = .0167).
+The original method processed each sleeper’s full EEG series together. Could we have made the first prediction before the second night happened? In the [separate readings](research/morning/README.md), each prediction used only its own recording and a shared history of at least three earlier nights. That left 37 pairs. The system retained 28 of the original 31 matches on those pairs.
 
-Both results come from the same development cohort. Pairs share nights, and the exact tests hold the selected method fixed. A blind test with a different recording setup matched 19 of 42 pairs, consistent with its controls.
+We then reassigned EEG recordings within each sleeper, stage and session. Free shuffles averaged 48.8% correct (exact *p* = .0023). Order shifts averaged 55.7% (*p* = .0167). Pairs share nights, and the tests hold the chosen method fixed. We developed both methods in this cohort. A blind test with different equipment matched 19 of 42 pairs, consistent with its controls.
 
-**Can it describe a single dream?** The [exploratory detail test](research/reconstruction/README.md) asked the system to choose one of five details. Blinded report ratings supported 26 of 61 choices with EEG and 26 with the diary alone. Accurate descriptions of a single dream remain an open research goal.
+## How much of a dream can it describe?
+
+When the diary included later nights, predicted changes across ten broad dimensions agreed in direction with blinded AI ratings in **62% of comparisons**. The figure rose to **67%** for six dimensions selected after seeing the results. Food and eating accounted for much of the agreement.
+
+Naming a detail from a single dream proved harder. In [61 attempts](research/reconstruction/README.md), the experimental EEG reader and the diary alone each made 26 supported choices. The interactive study shows all 61, including the four nights when EEG changed the answer.
 
 ## Reproduce the results
 
-Run these commands from the repository root with Python 3.10 or newer. The numerical replay requires NumPy and runs on CPU.
+Run these commands from the repository root. The numerical checks use NumPy and run on CPU. The code targets Python 3.10 or later and was tested on Python 3.13.
 
 ```sh
 cd research
@@ -41,22 +42,22 @@ python -m pip install -r requirements.txt
 python run.py
 ```
 
-To regenerate the exact control distributions, run the reconstruction checks and execute the test suites from the same directory.
+The [research guide](research/README.md) explains the optional checks. To repeat the controls, run the reconstruction tests, compare recording conditions and check the external study totals, continue in the same directory.
 
 ```sh
-python run.py --exact --events
+python run.py --sampled --exact --events --experiments
 python -m pip install pytest
 python -m pytest -q release/tests tests
 ```
 
-The [research guide](research/README.md) explains each test. The [downloadable bundle](docs/DreamSystem.zip) contains the same files as the `research/` directory. Its [SHA-256 checksum](docs/DreamSystem.zip.sha256) is included.
+[Additional experiments](research/experiments/README.md) covers recording length, filtering, electrode choice and the results from other studies. The [recording guide](research/RECORDINGS.md) lists the original files and five decoder checkpoints needed to start from EEG waveforms. The repository contains derived numerical inputs, including public study identifiers. See the [data card](research/DATA_CARD.md) for provenance and privacy.
 
-The [raw recording pipeline](research/release/PIPELINE.md) separately requires the original recordings and five decoder checkpoints. Neither the waveforms nor the report text are included. Derived numerical records retain public dataset identifiers. See the [data card](research/release/data/DATA_CARD.md) for sources, attribution and privacy.
+The [research ZIP](docs/DreamSystem.zip) contains the same files as `research/`. Verify it with the [SHA-256 checksum](docs/DreamSystem.zip.sha256). Inside that folder, `release/` preserves the original benchmark and its historical documentation. The [technical note](research/TECHNICAL_NOTE.md) covers the complete study.
 
 ## Author and reuse
 
 Hajymyrat (Ata) Geldimuradov · Dream System 0.1.1 · Research preview
 
-See the [software agreement](LICENSE.md) for citation, attribution and other reuse conditions. The [decoder terms](research/REVE-LICENSE.md) and original data licences apply separately. Citation metadata is available in [CITATION.cff](CITATION.cff).
+See the [software agreement](LICENSE.md) for citation, attribution and reuse conditions. The [decoder terms](research/REVE-LICENSE.md) and original data licences apply separately. [Citation metadata](CITATION.cff) is included.
 
-For replication, collaboration or equipment loan inquiries, contact the author listed in [the agreement](LICENSE.md#9-contact).
+For replication, collaboration or equipment loans, [contact the author](LICENSE.md#9-contact).

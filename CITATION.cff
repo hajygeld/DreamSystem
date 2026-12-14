@@ -10,10 +10,10 @@ authors:
     given-names: "Hajymyrat"
     alias: "Ata"
 abstract: >-
-  Dream System matches pairs of dream reports to home EEG recordings using an earlier
-  personal diary. The bundle reproduces the original observed home results, a replay
-  reading each recording separately, and exploratory tests of individual details.
-  The wider multi-study results are summarized.
+  Dream System uses a sleeper’s earlier diary and home EEG to match two dream reports
+  to their nights. The software reproduces the home benchmark, reads each recording
+  separately and tests individual dream details. It also compares recording conditions
+  and checks summary statistics from other sleep studies.
 keywords:
   - dreams
   - EEG

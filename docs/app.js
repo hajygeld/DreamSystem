@@ -183,7 +183,7 @@
         <div class="table-wrap"><table aria-label="Predicted changes and blinded report ratings"><thead><tr>${headers.map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${table}</tbody></table></div>
         <p class="small">Blinded AI ratings range from 0 (absent) to 3 (dominant). Rows are ordered by the magnitude of the predicted change. Equal ratings give no direction to check.</p>
         <details class="disclosure"><summary>How was this comparison scored?</summary>
-          <p>${model} The withheld reports enter scoring only. A positive dot product between the two predicted coordinates’ difference and the two report coordinates’ difference favors the correct assignment.</p>
+          <p>${model} We use the two withheld reports to score the prediction. We subtract night ${b} from night ${a} for both the predictions and the reports. A positive dot product between those two differences counts as a match.</p>
           <p>The ten predictions translate the same two coordinates using a map learned from other sleepers’ reports. They describe relative changes. Raw EEG and report text are omitted. Sleeper numbers follow the full 13-person study.</p></details>
         ${r[flip] ? `<p class="disclosure"><a href="#pairs/${flip}/${r.id}" class="link">Open this pair with ${flip === "original" ? "the original benchmark" : "separate readings"} ${icon("arrow")}</a></p>` : ""}
       </article>`;
@@ -340,7 +340,7 @@
         <strong class="${correct ? "good" : "bad"}">${correct ? "You matched the pair." : "You chose the other report."}</strong>
         <p>Dream System ${r.separate.hit ? "matched both reports to their nights." : "swapped the two reports."} It uses the overall difference in two scene coordinates. The ten ratings help interpret that decision.</p>
       </div>
-      <p>Dream System used ${r.history} earlier diary entries from sleeper ${r.who}. It read each test recording separately before either report was available. Your choice has no effect on study results.</p>
+      <p>Dream System used ${r.history} earlier diary entries from sleeper ${r.who}. It processed each test recording separately and withheld both reports until scoring. Your choice has no effect on study results.</p>
       <div class="actions"><a class="link" data-review="${r.id}" href="#pairs/separate/${r.id}">Review pair ${pad(r.id)} ${icon("arrow")}</a>
       <button class="primary" data-try>Another pair</button></div>
     </div>`);
@@ -362,8 +362,8 @@
     openDialog(`<h2 id="modal-title">Cite &amp; reproduce</h2>
     <p>Geldimuradov, Hajymyrat (Ata). Dream System. Version 0.1.1, 2026. ${study.doi ? "https://doi.org/" + study.doi : "Research preview. DOI pending."}</p>
     <p>Extract the bundle and run these commands from its root with Python 3.10 or newer. The included numerical inputs work on CPU.</p>
-    <code>python -m pip install -r requirements.txt\npython run.py --exact --events</code>
-    <p class="small">The optional raw EEG rebuild requires the original LODE files and five separate checkpoints. No participant files are uploaded by this page.</p>
+    <code>python -m pip install -r requirements.txt\npython run.py --exact --events --experiments</code>
+    <p class="small">To <a href="Methods.html#recordings">start from raw EEG</a>, you’ll need the original LODE recordings and five decoder checkpoints. The checkpoints are outside this download.</p>
     <p class="small"><a href="CITATION.cff" download>Citation file</a> · <a href="LICENSE.txt">Software terms</a> · <a href="DreamSystem.zip.sha256" download>SHA-256</a></p>
     <div class="actions"><a href="DreamSystem.zip" download class="primary">${icon("download")}Research bundle</a></div>`);
   $("close").onclick = () => modal.close();

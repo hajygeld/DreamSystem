@@ -1,0 +1,77 @@
+/* Long-form study notes. The tables keep their columns on small screens. */
+:root {
+  color-scheme: dark;
+  --line: #323a50;
+  --link: #a5e7db;
+  --muted: #b6c1d5;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0 auto;
+  padding: 0 5%;
+  max-width: 1240px;
+  color: #eef0fa;
+  background: #090d19;
+  font: 17px/1.7 "Segoe UI", sans-serif;
+  overflow-wrap: anywhere;
+}
+a { color: var(--link); text-underline-offset: .2em; }
+a:hover { color: white; }
+:focus-visible { outline: 2px solid #ffb397; outline-offset: 4px; }
+.skip { position: absolute; top: -10em; }
+.skip:focus { top: .5em; background: #090d19; }
+header, footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem 2rem;
+  padding: 1.4rem 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+header { border-bottom: 1px solid var(--line); }
+header a, nav a { text-decoration: none; }
+nav { position: sticky; top: 2rem; margin-top: 3rem; font-size: 15px; }
+nav a { display: block; padding: .34rem 0; }
+nav p { color: var(--muted); border-top: 1px solid var(--line); padding-top: 1rem; }
+.layout {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 49rem);
+  justify-content: space-between;
+  align-items: start;
+  gap: 4%;
+}
+article { padding: 3rem 0; border-bottom: 1px solid var(--line); }
+h1, h2, h3 { font: 400 2rem/1.2 Georgia, serif; text-wrap: balance; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); margin: 0; }
+h2 { margin: 2.2rem 0 1rem; color: #d4cbff; }
+li + li { margin-top: .6em; }
+code, pre { font: .91em/1.6 Consolas, monospace; color: #d8d1ff; }
+pre, .scroll { overflow-x: auto; }
+pre { background: #141c2c; padding: 1rem; }
+.scroll { margin: 1.6rem 0; }
+table { width: 100%; font-size: 15px; border-collapse: collapse; line-height: 1.5; }
+td, th { text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); padding: .7rem .85rem; }
+th { background: #141c2c; }
+td { min-width: 7em; }
+td:first-child { min-width: 10em; }
+@media (max-width: 800px), (max-height: 460px) {
+  .layout { display: block; }
+  nav { margin: 1.5rem 0 0; position: static; display: flex; flex-wrap: wrap; gap: 0 1.3rem; }
+  nav p { flex-basis: 100%; margin: .5rem 0 0; }
+  article { padding: 2rem 0; }
+  h2 { font-size: 1.65rem; }
+  .scroll table { min-width: 34rem; }
+}
+@media print {
+  :root { color-scheme: light; --line: #888; --link: #19444a; }
+  body, h2, code, pre { background: white; color: black; }
+  body { font-size: 11pt; padding: 0; }
+  header, nav, footer, .skip, .back { display: none; }
+  .layout { display: block; }
+  article { break-before: page; padding: 0; }
+  h1, h2, tr { break-inside: avoid; }
+  .scroll table { font-size: 9pt; min-width: 0; }
+  .scroll, pre { overflow: visible; }
+  pre { white-space: pre-wrap; }
+}

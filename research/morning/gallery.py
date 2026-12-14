@@ -37,7 +37,7 @@ HEADER = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dream System | All 37 pairs</title><style>"""
 INTRO = """</style></head><body><main id="top">
-<header>DREAM SYSTEM &nbsp; / &nbsp; 0.1.1 &nbsp; · &nbsp; HOME EEG REPLAY</header>
+<header>Dream System 0.1.1</header>
 <h1>Which dream went with which night?</h1>
 <p>Dream System matched <b>28 of 37 pairs</b> after reading each night separately.
 Explore every match and miss below. The same seven sleepers participated in the original
@@ -48,7 +48,7 @@ reports. A match means the correct assignment scored higher.</p>
 <p>Expand a pair to see which changes the model predicted. The ten rows translate that
 same prediction into everyday terms. A pair can match even if individual details are wrong.
 Equal ratings give no direction to check. Ratings were assigned by a blinded AI annotator.</p>
-<h2>Jump to a sleeper</h2><nav>"""
+<h2>Jump to a sleeper</h2><p>Numbers follow the full 13-person study.</p><nav>"""
 FOOTER = """<footer>Hajymyrat (Ata) Geldimuradov · Dream System 0.1.1.
 Derived comparisons and annotations from <a href="https://doi.org/10.6084/m9.figshare.22147085.v1">LODE</a>,
 V. Elce, D. Bergamo, G. Avvenuti, M. Bellesi and G. Bernardi,
@@ -78,7 +78,8 @@ def render(ds, eligible, values):
     labels = [escape(DIMENSION_NAMES[name].capitalize()) for name in ds.rating_dims]
     sections = []
     correct = 0
-    for number, p in enumerate(people, 1):
+    for p in people:
+        number = p + 1
         rows = [(pair, h) for who, pair, h in eligible if who == p]
         cards = []
         wins = 0
@@ -125,5 +126,5 @@ def render(ds, eligible, values):
         )
     if (len(eligible), correct, len(people)) != (37, 28, 7):
         raise ValueError("Unexpected case counts")
-    nav = "".join(f'<a href="#s{n}">Sleeper {n}</a>' for n in range(1, len(people) + 1))
+    nav = "".join(f'<a href="#s{p + 1}">Sleeper {p + 1}</a>' for p in people)
     return HEADER + STYLE + INTRO + nav + "</nav>" + "".join(sections) + FOOTER

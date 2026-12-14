@@ -1,64 +1,51 @@
-# Dream System · Toward dream reconstruction
+# Dream System
 
-**Home EEG distinguished dreams even when each night was read separately.**
+Hajymyrat (Ata) Geldimuradov · Research preview 0.1.1
 
-Hajymyrat (Ata) Geldimuradov · Research bundle for Dream System 0.1.1
+[Study overview](DreamSystem.pdf) · [Inspect the 37 pairs](Explore-pairs.html) · [Technical note](TECHNICAL_NOTE.md) · [Data sources](DATA_CARD.md)
 
-[One-page overview](DreamSystem.pdf) · [Explore all 37 pairs offline](Explore-pairs.html) · [Separate readings](morning/README.md) · [Reconstruction tests](reconstruction/README.md) · [Original benchmark](release/README.md)
+A sleeper records two nights of EEG at home and describes each dream the next morning. Given a diary from earlier nights, can we tell which report belongs to which recording?
 
-Given two nights from the same sleeper and two dream reports, can EEG tell which report belongs to which night? Dream System predicts two broad scene coordinates for each recording using a personal diary. The scoring step compares the two possible report assignments. Neither test report enters the predictions.
+Dream System matched both reports to the right nights in **47 of 63 pairs**. The original analysis processed all of a sleeper’s recordings together, so later EEG could influence an earlier reading. We went back to the recordings and processed each night separately. With that restriction, the system matched **28 of 37 eligible pairs**. The original method matched 31 of those same 37.
 
-| Home headband study | Pairs correct | What the reader could use |
-|---|---:|---|
-| Original benchmark, 13 sleepers | **47/63 (75%)** | Earlier reports, with EEG processing across the full series |
-| Original method on the 37 pairs eligible for separate readings | 31/37 (84%) | Same method, restricted for comparison |
-| Each night read separately, 7 sleepers | **28/37 (76%)** | One query recording and a shared history of at least three earlier nights |
+Open [Explore-pairs.html](Explore-pairs.html) in a browser to see all 28 matches and nine misses. Each comparison shows what the model predicted and how a blinded annotator rated the reports. A model can match the pair and still get details wrong. Asked to name one detail from a single dream, the experimental reader and the diary alone each made 26 supported choices in 61 attempts.
 
-All 28 successes were among the original 31. The new experiment tests whether the earlier reading can stand without the later EEG. It strengthens that practical claim. The percentages come from overlapping pairs in the same development cohort. Only 37 pairs met the stricter history requirement.
+The home study had 13 participants. Seven had enough earlier recordings for the separate readings. The pairs shared nights, and we developed the method on this cohort. A blind test with a different recording setup matched 19 of 42 pairs, consistent with its controls.
 
-When EEG was reassigned within each sleeper, sleep stage and session, free shuffles averaged 48.8% correct and circular shifts averaged 55.7%. Exact one-sided p values were .0023 and .0167 for the separate readings. The tests condition on the chosen method. They do not account for the full history of model selection.
+## Reproduce the study
 
-## Try it locally
-
-Open [Explore-pairs.html](Explore-pairs.html) in a browser to inspect all 28 matches and nine misses. Expand any pair to compare the predicted changes with the blinded report ratings. No installation is required to use the viewer.
-
-To recompute the results and check the viewer, use Python 3.10 or newer and NumPy. The distribution was exercised on Python 3.13. Run these commands from the folder containing this file.
+Run these commands in the folder containing this file. The code targets Python 3.10 and later. We tested it on Python 3.13. Once NumPy is installed, the numerical checks run offline on CPU.
 
 ```sh
 python -m pip install -r requirements.txt
 python run.py
 ```
 
-The default command verifies the file manifest, recomputes the original observed scores, replays 85 separate readings, masks unavailable inputs and recalculates exact control probabilities from the supplied participant histograms. The code reads numerical inputs only. No GPU, model weights, raw recordings or network connection are needed after installing NumPy.
+The default command checks file hashes, recomputes the benchmark scores and regenerates the separate readings. It checks all 85 combinations of night and diary history with unavailable inputs masked. It then combines the supplied control distributions to calculate the exact probabilities for the 37 pairs.
 
-| Command | Additional check |
+| To investigate | Command |
 |---|---|
-| `python run.py --exact` | Regenerate every permitted assignment in the seven-person test. Allow several minutes on CPU. |
-| `python run.py --sampled` | Rerun 199 free shuffles and 199 shifts for the morning study, including its secondary endpoints. |
-| `python run.py --events` | Reproduce the artificial event tests, the 61 home detail forecasts and the hindsight diagnostic. |
-| `python release/demo.py DL017 1 2` | See the original worked comparison. This example uses all three other reports, including later nights. |
-| `python release/reproduce.py --out controls.json` | Run the original 200 shuffles and 200 shifts separately, preserving the archived reference file. |
-| `python -m pytest -q release/tests tests` | Run both test suites after installing pytest. |
+| Every permitted EEG reassignment for the 37 pairs | `python run.py --exact` |
+| 199 shuffles and 199 order shifts for the separate readings, including the content comparisons | `python run.py --sampled` |
+| The 61 detail forecasts, simulated events and the effect of changing the EEG weight | `python run.py --events` |
+| Recording duration, filtering, electrode choice and aggregate results from other studies | `python run.py --experiments` |
+| A worked example using three other reports, including later nights | `python release/demo.py DL017 1 2` |
+| The original benchmark’s 200 shuffles and 200 shifts | `python release/reproduce.py --out controls.json` |
+| The test suites, after installing pytest | `python -m pytest -q release/tests tests` |
 
-Flags can be combined. The first three commands check the original results as well. Use `--out` with the archived scripts to keep results outside the checksummed files. For the raw EDF rebuild, see the [morning guide](morning/README.md). The five large checkpoints are a separate download.
+You can combine the `run.py` options. Allow several minutes for `--exact`. The [recording guide](RECORDINGS.md) lists the additional files needed to start from raw EEG. The five decoder checkpoints are separate from this download.
 
-## What was in the dreams?
+## Reading the results
 
-In an exploratory test of differences between reports, the overall predicted change agreed in direction with the blinded AI ratings for 62% of pairs across ten dimensions and 67% across six visible dimensions. This test used all other reports. The six were selected after inspecting results. Food and eating accounted for much of the signal. These scores describe the overall direction of the profile. They do not measure the accuracy of individual statements.
+- [Technical note](TECHNICAL_NOTE.md) explains how report assignment, broad content differences and individual statements are scored.
+- [Separate readings](morning/README.md) shows how much the result varied from sleeper to sleeper and how the exact controls account for shared nights.
+- [Reconstruction](reconstruction/README.md) examines why adding EEG changed so few choices.
+- [Additional experiments](experiments/README.md) gives the comparison tables and identifies which external results can be checked only from totals.
 
-The single-night problem remains open. In the separate replay, 26 of 48 individual readings pointed in the correct direction relative to the earlier diary. The reassignment controls could readily produce that result. The experimental detail reader made 26 supported guesses in 61 home attempts, tying the personal diary. A separate blind test on a different recording setup did not confirm the original pairing result. This is retrospective development evidence.
+The `release/` directory preserves the original 0.1.1 benchmark, including the documentation that accompanied it. The technical note above covers the whole bundle and records corrections to that earlier account. The dated protocols describe the planned analyses. The study guides report what ran.
 
-## What is included
+## Citation and reuse
 
-- [Original software and documentation](release/README.md) preserved as a versioned snapshot. The two-minute window is up to 118 seconds before the arousal guard. The release ships derived features and report representations. Its raw checker verifies the EEG bank and endpoint counts. It does not rebuild report annotations.
-- [Morning replay](morning/README.md) with the independent feature bank, exact controls, protocol, runnable analysis and a [one-page companion](morning/morning-replay.pdf).
-- [Reconstruction investigation](reconstruction/README.md) with the home-only numerical inputs, planted cues, timing controls, and a summary of six-study results. The wider six-study data, historical selection analyses and separate research audits are outside this distribution.
-- [Source credits](release/data/DATA_CARD.md), [software terms](LICENSE.md), [decoder terms](REVE-LICENSE.md) and [citation](CITATION.cff).
+Use [CITATION.cff](CITATION.cff) to cite the version you used. See the [software agreement](LICENSE.md) for citation, credit and redistribution requirements and the [decoder licence](REVE-LICENSE.md) for restrictions on the models. The original data licences apply separately.
 
-The additional programs in this bundle adapt the research scripts for distribution. The core under `release/` retains its own documentation and release history. This guide describes what can be reproduced from the complete bundle. The automated checks use the archived inputs. Their output is a computational audit, not peer review.
-
-## Credit and collaboration
-
-Dream System is source available under the Dream System Software Use Agreement. Keep the copyright and licence notices. Cite the version used in publications and public presentations reporting results materially obtained with it. Credit Dream System in products and services as described in section 4. The original terms of third-party materials continue to apply. Use other people's recordings only with informed consent and follow the decoder restrictions.
-
-The most useful next test is an independent series of repeated home recordings with immediate dream reports. For collaboration, equipment loans or replication inquiries, contact the author listed in [LICENSE.md](LICENSE.md).
+For replication, collaboration or equipment loans, contact [Hajymyrat Geldimuradov](LICENSE.md#9-contact). A particularly useful independent test would follow several sleepers over repeated nights at home, with a report collected on waking.

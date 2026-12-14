@@ -1,101 +1,114 @@
-# Dream System research preview 0.1 — technical note
+# Dream System 0.1.1
 
-16 November 2026. This note gives the method, the controls, every number behind the front page including the negative results, and where each number comes from. "Reviewed" means a separate computational audit - an AI-assisted review session working from the code and data, not scientific peer review - reproduced the number and tried to break it; "verified" means a second such audit reproduced it and recomputed its controls.
+## 1. What can home EEG tell us about a dream?
 
-## 1. Data
+Take two morning reports and two EEG recordings from the same sleeper. Can we assign both reports to the correct nights? With a diary of earlier dreams, Dream System matched **47 of 63 pairs** from 13 people. We then asked whether the first night’s reading depended on having the second recording. When we processed each recording separately, the system matched **28 of 37 eligible pairs** from seven of the same people.
 
-**LODE (DREAM set 3).** Participants wore a five-electrode dry EEG headband (Dreem; Fp1, F7, F8, O1, O2, seven derivations, 250 Hz) at home for about two weeks and dictated their dream each morning. The release contains 140 seconds before each awakening. The benchmark uses the 13 people with at least four reports that include sleep-staged awakenings: 87 recordings, each the single morning awakening of its night (48 N2, 36 REM, 3 N1), reports in Italian with a median of 122 words. Scored pairs are two nights of one person in the same sleep stage and session: 140 pairs.
+On those same 37 pairs the original method matched 31. Processing the recordings separately cost three matches. Both analyses use one development cohort. A separate blind test on different recordings matched 19 of 42 pairs, consistent with its controls.
 
-**Inputs shipped here.** For each recording: the feature bank of the frozen reader (§2), metadata, the report as numbers (§3), and blinded annotations (§4). See `data/DATA_CARD.md`.
+Can the system name a detail from one dream before seeing the report? When asked to choose one of five possible details, the diary alone and the diary with EEG each scored 26 out of 61. EEG corrected one answer and turned one correct answer into an error.
 
-## 2. The reader
+This note covers the full research bundle. File paths start in the directory containing `run.py`. The historical benchmark in `release/` remains unchanged. For the current results, scope and corrections, use this note.
 
-Two minutes of EEG ending two seconds before the estimated arousal are cut into 2-second windows, scaled by the person's typical per-channel amplitude, and passed through five frozen neural decoders trained on other data (picture viewing, mental imagery and cued sleep, with image-embedding targets). Dream reports were in the training mixture, but their gradients went only into a small output adapter that is switched off here; they reached the parts used only indirectly, through joint gradient clipping (`DECODERS.md`). Their outputs give fifteen "views" of a recording (pooled outputs on fixed filters, window statistics, encoder features). This stage is in `dreamsystem/pipeline/` (see `PIPELINE.md`); from the public LODE EDF files it rebuilds the shipped feature bank to within 9 × 10⁻¹⁶ (`check_lode.py`).
+## 2. Recordings and eligibility
 
-From there everything is in `dreamsystem/core.py` and sees no report:
+The [LODE study](https://doi.org/10.6084/m9.figshare.22147085.v1) recorded sleep at home with a five-electrode dry headband. The electrodes were Fp1, F7, F8, O1 and O2. The device recorded seven voltage differences at 250 Hz. Participants dictated reports in Italian after waking.
 
-1. **Nuisance step.** Each feature is centred within person, and a slope on night number and clock time, fitted on the other people of the lab, is removed (`operator`).
-2. **Kernels.** For each view and each of four similarity measures (cosine, dot product, Gaussian, bounded), the similarity between every two recordings of a person, with the part explained by their distance in time and by a difference in sleep stage regressed out.
-3. **Calibration weights.** For a recording to be read and a set of the person's other recordings with known reports, nine fixed rules (linear, three ridge solutions, three softmax temperatures, nearest one and two) turn each kernel into weights over the calibration recordings. Weights are normalised, averaged over rules, kernels and views, and centred.
-4. **Output.** `weights @ (known reports − their mean)`, in whatever numeric report space is supplied.
+The benchmark includes 87 recordings from 13 sleepers with at least four usable reports each. The stage before awakening was N2 on 48 nights, REM on 36 and N1 on three. Each recording represents a different morning for that sleeper. The analysis uses up to 118 seconds of EEG ending two seconds before the estimated arousal.
 
-The reader has no parameters fitted on reports: a person's reports enter only as the known targets that the weights combine, and the scored nights' reports never enter their own calibration set. The content map of §4 is fitted on other people's reports, never the scored person's. The configuration (fifteen views, mean pooling) was fixed on 14 November 2026 as one of 121 ensembles examined on these same people (§6, Selection).
+There were 140 pairs from the same sleeper, session and sleep stage. Requiring two reports from before the earlier test night left 63 pairs. Requiring three left 37, drawn from 38 distinct test nights. Five people contributed 50 of the 63 original pairs. A pair of nights counts once even though the assignment determines where both reports go. A night can appear in multiple pairs.
 
-## 3. Report targets
+## 3. How a reading is made
 
-Each report is embedded with a multilingual text encoder (M-CLIP, XLM-RoBERTa large mapped to CLIP ViT-L/14 text space), mapped to the image-embedding space by a fixed linear bridge, and expressed relative to a fixed offset: a 768-dimensional vector (`embedding`). Its projection on two fixed directions, the leading directions of picture-viewing targets, gives the two **scene coordinates** (`coords`). Reports are used in their original language; nothing is translated.
+Five neural decoders process two-second EEG windows. Their outputs and intermediate features yield 15 representations of each recording. We trained the decoders on picture viewing, imagery and cued sleep tasks. Dream reports also entered training through a separate output adapter. That adapter is disabled for this analysis. Joint gradient clipping during training allowed an indirect influence. The [decoder inventory](release/DECODERS.md) records the checkpoints and their provenance.
 
-## 4. Blinded annotations
+For each representation, the reader computes four measures of similarity between nights. It removes the fitted contribution of the gap between nights and whether their sleep stages differ. Nine rules turn those similarities into weights for the known diary entries. The reader normalises and averages the weights, then applies them to the known reports after subtracting their mean. The [reader code](release/dreamsystem/core.py) specifies the kernels, normalization and weights.
 
-An AI rater read all benchmark reports under shuffled codes, with no access to EEG, identities, nights or labs, and scored ten dimensions from 0 (absent) to 3 (dominant): outdoors / nature; institutional places; home / domestic; travel / vehicles; other people; conversation; emotion; eventfulness; work / study; food / eating. The file was hashed before any EEG output was compared with it. A second rating of 22 reports by a different instance agreed within one point on 100% of scores and on "clearly present" (score ≥ 2) for 95%; "institutional places" was the least consistent dimension (86%).
+Each report is represented by a multilingual text embedding mapped into image space. Two fixed directions derived from picture targets give a pair of numbers for each report. We call them scene coordinates. A prediction gives a direction relative to the sleeper’s diary mean. It cannot by itself identify an object or generate report text.
 
-Within person, the ten ratings predict scene coordinate 1 at r = 0.67 and coordinate 2 at r = 0.61 with a map fitted on other people. The strongest single rating on both is food / eating.
+**Original benchmark.** Earlier-only calibration restricts the reports. The EEG preprocessing uses the sleeper’s full series, including later nights. It also removes a trend in night number and clock time estimated from other people in the study.
 
-**"What was seen"** is the subset of six visible-content dimensions: outdoors, institutional places, home, travel / vehicles, other people, food. This subset was defined after per-dimension results on these people had been seen; §6 gives the correction.
+**Separate readings.** We rebuilt features for each recording in isolation. Each reading uses the current recording, its order and supplied stage, and the same earlier EEG and diary history as its partner. The second test recording cannot enter the first prediction or vice versa. Each recording supplies its own amplitude scale. The reader centres features over the allowed recordings without using other people’s time trends. These changes were tested together. The reader requires four recordings in total, hence the minimum of three earlier entries.
 
-**Text-only map.** The system's output on the two coordinates is turned into a ten-dimension content profile by a linear map from coordinates to ratings fitted, for each person, on the reports of the other 38 benchmark people (`text_map`). No EEG is involved in the map.
+One night can be read from different amounts of history. Across the paired and single-night tests we checked all 85 distinct combinations of recording and history by masking unavailable inputs and comparing with the single-person reader.
 
-## 5. Endpoints (`dreamsystem/evaluate.py`)
+## 4. How we scored the predictions
 
-Calibration is either **all the person's other reports** or **earlier reports only** (reports from nights before the scored ones; at least two). The scored nights' reports are never in their own calibration set.
+**Report assignment.** Subtract the two predictions in a fixed order and subtract the two reports’ coordinates in the same order. A positive dot product favours the true assignment. A negative value favours the swap. Absolute margins below 10⁻¹² earn half credit. The two withheld reports enter at scoring.
 
-- **Pair matching.** For two nights A and B: is `(output_A − output_B) · (report_A − report_B)` positive on the two coordinates? This is which-report-belongs-to-which-night.
-- **Pair content profile.** The same output difference through the text-only map, against the difference between the two reports' annotations: is the dot product over dimensions positive? Reported on the six "seen" dimensions and on all ten. It measures the direction of the overall profile. It is not the share of single statements that are right (that is 55%).
-- **Single night.** Is `output · (report − mean of the known reports)` positive on the two coordinates?
-- **Calibration curve.** Pair matching with 2, 4 or 6 known reports drawn at random (20 draws) from the other nights, for the five people with at least eight nights.
-- **Description-level test.** One statement per dimension and night ("clearly present" or not). The diary alone states "present" when the dimension was clearly present in more than half of the known reports; diary + EEG adds the standardised EEG part to the diary's log-odds. Counted against the night's annotation. Everything used for a night, including the scale that standardises its EEG part, comes from that night's own calibration reports. Release 0.1.0 standardised by other nights' outputs, whose calibration contained the scored night's report; a review found that changing a night's own label could change its own statement (29 of 522 and 3 of 330 perturbations). With the leak removed (0.1.1; a test now checks it) the result moves from 0.623 to 0.646 and from 0.673 to 0.670, and the conclusion is unchanged.
+**Content differences.** A blinded AI annotator scored each report from 0 to 3 on ten dimensions. The annotator received shuffled codes without EEG, names of participants, night numbers or lab labels. A linear map trained on reports from the other 38 people in the wider benchmark translates the two predicted coordinates into ten rating changes. We compare the predicted change with the difference in ratings scaled by their spread in the training data. Equal profiles have no direction and are omitted. A correct overall direction can contain several wrong statements.
 
-**Controls.** The EEG is reassigned among each person's own nights of the same sleep stage and session, by free shuffle or by circular shift in recorded order (zero shift allowed), and everything is recomputed, including the nuisance step. p is the share of control scores at or above the observed one.
+The ten ratings cover outdoor, institutional and domestic settings, travel, other people, conversation, emotion, eventfulness, work or study, and food. After inspecting results, we examined a subset covering the three settings, travel, other people and food. The six-field score is exploratory. Both profiles are translations of the same coordinate prediction. Food and eating accounted for much of the agreement.
 
-## 6. Results
+**Diary size.** Five people had enough recordings to test the same 92 pairs with two, four or six calibration reports. For each size, we drew from all other reports 20 times, allowing later nights. Average accuracy rose from 56.4% to 63.3% to 66.1%. This comparison concerns the number of available reports in those five people. It does not predict the gain from recording another night.
 
-Observed scores are reproduced exactly by `reproduce.py`. The "Controls" column gives the mean control score (free shuffle / order shift), pooled over pairs or nights, and the p values come from the review runs recorded in the project ledger (§9: AUDIT 7 for earlier-only pair matching, by exact enumeration; AUDIT 10 for the content profile; AUDIT 9 for single nights), each with its own number of control draws. Rows marked "Run" or "Recomputed here" come from this package's 200 + 200 draws (`reproduced.json`). The package regenerates all control statistics with its own draws and without the selection corrections.
+**Single-night direction.** We compare a reading with the report’s displacement from the mean of the known diary entries. A positive dot product means that the reading pointed in the correct general direction. Section 6 describes the separate tests that require a specific assertion.
 
-| Endpoint | Calibration | Observed | Controls | p (shuffle / shift) | Status |
-|---|---|---|---|---|---|
-| Pair matching | earlier only | 47 / 63 = 0.746 | 0.50 / 0.57–0.58 | ≈ .0003 / .004 (exact enumeration) | Reviewed |
-| Pair matching | all other | 99.5 / 140 = 0.711 | 0.50 / 0.52–0.53 | .003 / .007 | Reviewed |
-| Pair content profile, ten (the declared measure) | all other | 85.5 / 138 = 0.620 | 0.49 / 0.52 | .016 / .051 uncorrected; not significant after correction over the lines of that run | Reviewed twice |
-| Pair content profile, seen | all other | 91.5 / 136 = 0.673; by people 0.603 | 0.49 / 0.52 | .0008 / .004 if the subset had been fixed in advance; **about .03 / .09** as the best of all 210 six-dimension subsets | Reviewed twice |
-| Pair content profile, seen | earlier only | 37 / 61 = 0.607 | 0.50 / 0.54 | .06 / .19 | Not established |
-| Pair content profile, ten | earlier only | 39 / 62 = 0.629 | 0.50 / 0.55 | .03 / .13 | Not established |
-| Single night | earlier only | 40 / 61 = 0.656; by people 0.672 | 0.48 / 0.49 | .006 / .004 uncorrected; about .02–.08 within its measure family | Reviewed; exploratory |
-| Single night | all other | 55 / 87 = 0.632; by people 0.652 | 0.50 / 0.52 | .010 / .035 | Run |
-| Calibration curve | 2 / 4 / 6 reports | 0.564 / 0.633 / 0.661 (92 pairs, 5 people) | — | — | Recomputed here; the review obtained 0.564 / 0.645 / 0.685 with its own draws |
-| Description-level, seen | all other | diary alone 0.747, diary + EEG 0.646; 21 statements became right, 74 wrong; EEG lowers accuracy in all 13 people | — | — | Negative |
-| Description-level, seen | earlier only | 0.730 → 0.670; 23 right, 43 wrong | — | — | Negative |
+## 5. What happened when the EEG was reassigned?
 
-What the reviews established about the positive rows:
+| Method | Correct assignment | Proportion |
+|---|---:|---:|
+| Original, earlier reports | 47/63 | 74.6% |
+| Original, restricted to the separate replay’s pairs | 31/37 | 83.8% |
+| Each night read separately | 28/37 | 75.7% |
+| Original, all other reports including later nights | 99.5/140 | 71.1% |
 
-- **No leakage.** The scored report enters only at scoring; scene coordinates and offset come from picture data; calibration excludes the scored nights.
-- **Not drift, length or stage.** A time-only kernel in place of the EEG gives 0.49–0.54; drifting surrogate signals 0.47–0.51; report length as the target 0.49–0.51; the effect is present in REM and N2.
-- **Who carries it.** Pair matching: five people supply 50 of the 63 earlier-only pairs; without the strongest person it is 0.706. Pair content profile: eight people above 0.5, two at 0.5, three below.
-- **Not strictly prospective.** "Earlier reports only" restricts the reports. Person centring, scaling and the time regression inside the kernels use all of the person's recordings. With EEG processing restricted to nights up to the later of a pair, pair matching is 0.746–0.762; for single nights with past-only kernels it is 0.578 (not significant).
-- **Not specific to the two coordinates.** The single-night result is equally present on the full report embedding with the two coordinates removed.
-- **What the pair content profile is.** It adds nothing beyond pair matching: it is right on 79% of the pairs that matching gets right and 39% of those it gets wrong, and the part of the annotation difference not aligned with the two coordinates is at chance (0.50–0.53). It shows that the coordinate signal survives translation into annotated content (ceiling with the true coordinates: 0.75). The text-only map explains 44% of the food / eating rating and 23% of outdoors / nature, and 1–4% of the other eight; the largest stated change is food in 71% of pairs and outdoors in 29%, never another dimension. Without food: 0.547 / 0.540 (not significant). Food alone 0.679 of 84 pairs (p .012 / .031); institutional places 0.642 (p .046 / .094); outdoors 0.500; conversation 0.449; other people 0.465. N2 pairs 0.719 of 96, REM pairs 0.551 of 39. Four people hold 79 of the 136 pairs and score 0.734; the other nine 0.588; leave-one-person-out 0.633–0.697. Not report length (ratings with length removed 0.649 / 0.673; length as the only rating 0.539), not drift (night number in place of the EEG 0.43–0.48), not the map or the scaling. The direct readout of ratings without the coordinates is 0.580 / 0.559 (not significant).
-- **Selection.** The ensemble was chosen among 121 on these people. Pair matching with all other reports, against the largest of the 121 ensembles in every control: p .010 / .065. Pair matching with earlier reports only (AUDIT 7), against the largest of the 24 ensembles plus the reference in every control: p .010 / .015; against the largest of all 4,005 single configurations p .115 / .31, while the observed largest beats every control's largest (p .005 / .005). No result here is a blind test.
+For the original 47/63 result, an earlier computational audit reported exact one-sided probabilities of about .0003 for shuffling and .004 for shifting. Those values come from the archived analysis. The exact calculation below concerns the 37 pairs read separately.
 
-## 7. Results from the wider project that are not reproduced here
+All 28 successful separate assignments were among the original 31 successes. Giving each of the seven sleepers equal weight yields 67.3%. The 75.7% result weights each pair equally.
 
-| Result | Number | Status |
+For the 37 pairs, we reassigned EEG within each sleeper, stage and session. A free shuffle permits every ordering. A circular shift rotates the recordings in their existing order. Both include unchanged assignments. All comparisons involving the same sleeper are scored together. Combining the seven distributions preserves the dependence between pairs that share nights.
+
+| Control for the separate readings | Average matched | Fraction reaching 28 or more |
+|---|---:|---:|
+| Free shuffle | 48.8% | 0.00226 |
+| Order shift | 55.7% | 0.01669 |
+
+The fractions are exact one-sided probabilities under those two reassignment rules. They condition on a method selected during development. The project explored 121 ensembles in this cohort. These probabilities do not account for that search or establish performance in a new population.
+
+`python run.py` recomputes the observed readings and combines the supplied participant histograms. `python run.py --exact` rebuilds the histograms. `--sampled` separately runs 199 draws of each kind. The original benchmark’s `release/reproduce.py` uses its own draws. Its results can differ from the earlier audit probabilities in the archived note. The archived reviews were AI-assisted computational checks. The work has yet to undergo peer review.
+
+## 6. How much content was recovered?
+
+| Prediction | Diary available | Result |
+|---|---|---:|
+| Overall change across ten ratings | All other reports | 85.5/138 (62.0%) |
+| Overall change across the selected six | All other reports | 91.5/136 (67.3%) |
+| Overall change across ten ratings | Earlier reports, original processing | 39/62 (62.9%) |
+| Overall change across the selected six | Earlier reports, original processing | 37/61 (60.7%) |
+| Single-night direction | Earlier reports, original processing | 40/61 (65.6%) |
+| Single-night direction | Earlier reports, separate processing | 26/48 (54.2%) |
+
+With separate readings, the ten- and six-rating comparisons scored 20/37 and 25/37. Neither passed both sampled controls. The earlier audit considered all 210 possible six-rating subsets. Its adjusted probabilities for the 67.3% result were about .03 and .09. The bundle reproduces the observed score. The historical selection analysis is outside the bundle.
+
+**Presence or absence.** We counted a rating of 2 or 3 as clearly present. The diary predicted presence when more than half of its entries met that threshold. The EEG version adjusted the diary’s log odds using the predicted change. On 522 yes/no statements about the selected six dimensions across 87 nights, using all other diary entries, the diary alone scored 74.7% and the diary with EEG scored 64.6%. EEG corrected 21 statements and changed 74 correct ones to errors. With earlier entries only, accuracy went from 73.0% to 67.0% on 330 statements. Version 0.1.1 calculates the EEG scale using only the allowed calibration set.
+
+**One choice per night.** A different reader looked for six- and twelve-second patterns shared with earlier recordings. It chose one of five possible details. A rating of at least two counted as support. Both the diary and the EEG-assisted reader scored 26/61. Always choosing outdoors scored 27/61. Of 22 diary errors with a supported alternative, 14 could not be fixed by changing the weight on that reader’s EEG scores, even with hindsight. The [reconstruction report](reconstruction/README.md) explains this bound and the separate simulations.
+
+## 7. Additional experiments
+
+| Question | Finding | What you can check |
 |---|---|---|
-| Same frozen reader on a second dataset: one person, 72 nights with a morning report, 58-site cap; pair matching, earlier nights only | 747 / 1,246 = 0.600; p ≈ .02–.04 | Reviewed. In this person a single amplitude number reads 0.57 through the same machinery, so it is not shown that more than coarse EEG state is read there |
-| Dream richness across people with no calibration: a model frozen on one lab, scored on four others | 0.612 on 482 pairs (p = .0006); against blind element counts 0.624 (p = .0014) | Declared in advance |
-| Amount of EEG used, headband lab: last 30 s / 59 s / 118 s | 0.593 / 0.618 / 0.718 (all other reports) | Run, not reviewed |
-| The recording has to include posterior electrodes and roughly 0.5–35 Hz: with frontal derivations only and 1–25 Hz the headband result falls to 0.525 / 0.472 | — | Run, not reviewed |
+| Did a longer interval help? | The last 30, 59 and 118 seconds scored 59.3%, 61.8% and 71.8% using all other reports. | Recompute the assignments from the alternative LODE features. |
+| Did the recording setup matter? | Restricting the input to frontal derivations and 1–25 Hz gave 25.5/54 with earlier reports. The matched unrestricted input scored 40/54. | Recompute both on the same 80 recordings. |
+| Did the method work for another sleeper? | In one person with 72 full-cap nights, it matched 747/1,246 pairs using earlier reports. A simple amplitude measure scored about 57%. | Sum stage totals and check the stored control distributions. |
+| What happened in the blind test? | In SCAN, 10 of 18 participants qualified. Using all other reports, the model matched 19/42 pairs. | Check the reported fraction. The records and transcripts are excluded. |
+| Can EEG rank dream richness without a personal diary? | A separate model ranked 295/482 pairs by complexity or report length across four labs. It ranked 159/255 by element count across three labs. | Recompute pooled rates and exact conditional probabilities from aggregate counts. |
 
-Negative results, stated because they bound the claims:
+Run `python run.py --experiments`. The [experiment report](experiments/README.md) identifies the inputs, which numbers changed in the replay, and which results are available only in aggregate. The recording comparisons show how this reader behaved when inputs changed. They cannot determine the minimum hardware needed. The richness experiment asks which report contains more material. Identifying its subject is a separate problem.
 
-- One blind test on an outside dataset (18 people, 2–4 frontal and central channels, 1–25 Hz): 19 of 42 pairs, at chance.
-- Individual recurring elements of a person's dreams (people, things, actions from an event parser) are not ranked above chance (0.52), and "who acted" is not recovered.
-- A reader trained on other people's dreams does not read a new person with no reports of their own; fine-tuning the decoders on dream reports memorised the training people (14 variants).
-- Readouts trained per content dimension on a person's own nights do not beat the diary on the description-level test either.
-- More than two minutes of EEG did not help in the 72-night person.
+## 8. What remains unresolved
 
-## 8. Limits
+The headband results concern a particular group of people with repeated reports. They do not establish that a model trained on other people can describe a new sleeper’s dream. The blind test did not confirm the pairing result. It also differed in hardware, filtering and diary size, so the cause of the difference remains uncertain.
 
-Thirteen people; development data throughout; personal calibration required; comparative and directional outputs; annotations by AI raters under a ten-dimension rubric; the strongest comparative result uses later as well as earlier reports. A stand-alone description of a single dream that beats the sleeper's own diary has not been achieved.
+Other exploratory tests of recurring people, actions and role assignments did not yield reliable descriptions. A fine-tuning study stopped after 14 of 16 planned variants. Its planned selection and averaging steps were never completed. Those studies are background for the research question and are not part of the executable benchmark.
 
-## 9. Provenance
+## 9. Files and scope
 
-Every number above is recorded, with its script and output file, in the project ledger `results/exploration/dream_system_xmem_2026-11-12/RESULT.md` of the research repository. The inputs of this package are written by `scripts/build_release_inputs.py` from the frozen benchmark preparation; the reviews are the rows "AUDIT 7" (pair matching), "AUDIT 9" (single night), "AUDIT 10" (pair content profile) and the verification folders `pair_description_claim_audit_2026-11-15` and `n101_diary_size_claim_audit_2026-11-15`.
+- [Data card](DATA_CARD.md) lists what is included, the sources and what remains private.
+- [Separate readings](morning/README.md) documents the replay, [case sheet](morning/data/cases.csv) and [exact distributions](morning/data/exact.json).
+- [Recording guide](RECORDINGS.md) explains the optional raw EEG checks and the separate decoder files.
+- [Original expected counts](release/expected.json) and [sampled results](release/reproduced.json) distinguish benchmark observations from control draws.
+- [Checksums](SHA256SUMS.txt) cover the distributed files. The original benchmark’s internal ledger references describe its development history. No private ledger is needed for the checks listed here.
+
+The [original note](release/TECHNICAL_NOTE.md) predates the separate replay. Two points need clarification. The 47/63 assignment result used earlier reports only. The 62% and 67% content comparisons also used later reports. The electrode and filter results in the original section 7 describe this model’s sensitivity to those changes. They do not establish a hardware requirement.

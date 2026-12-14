@@ -5,20 +5,15 @@ message: >-
 title: "Dream System: reading broad differences between dreams from home EEG"
 type: software
 version: 0.1.1
-date-released: 2026-11-16
 authors:
   - family-names: "Geldimuradov"
     given-names: "Hajymyrat"
     alias: "Ata"
-identifiers:
-  - type: doi
-    value: "[DOI ASSIGNED ON DEPOSIT]"
-    description: Persistent identifier of this version
 abstract: >-
-  Dream System matches pairs of dream reports to home EEG recordings using an earlier
-  personal diary. The bundle reproduces the original observed home results, a replay
-  reading each recording separately, and exploratory tests of individual details.
-  The wider multi-study results are summarized.
+  Dream System uses a sleeper’s earlier diary and home EEG to match two dream reports
+  to their nights. The software reproduces the home benchmark, reads each recording
+  separately and tests individual dream details. It also compares recording conditions
+  and checks summary statistics from other sleep studies.
 keywords:
   - dreams
   - EEG
