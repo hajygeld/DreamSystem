@@ -34,16 +34,24 @@ def frozen_ensemble():
     ]
 
 
-def direct(bank, heads, views, order, stage, coords, f):
-    """Use the actual new-person code with no data on the other query."""
+def personal_reader(bank, heads, views, order, stage, f):
+    """Build the EEG-only reader on the permitted history and one new night."""
     n = len(bank)
-    if coords.shape != (n - 1, 2) or np.any(order[:-1] >= order[-1]):
+    if np.any(order[:-1] >= order[-1]):
         raise ValueError("only earlier calibration is allowed")
     x = bank.copy()
     v = frozen_ensemble()(heads.transpose(1, 0, 2), np.zeros(n), True) @ f
     for j, (a, b) in enumerate(views["early"]):
         x[:, a:b] = v[:, 2 * j : 2 * j + 2]
-    model = Person(residualise(x), views, order, stage)
+    return Person(residualise(x), views, order, stage)
+
+
+def direct(bank, heads, views, order, stage, coords, f):
+    """Use the actual new-person code with no data on the other query."""
+    n = len(bank)
+    if coords.shape != (n - 1, 2):
+        raise ValueError("only earlier calibration is allowed")
+    model = personal_reader(bank, heads, views, order, stage, f)
     result, support = model.read_night(
         n - 1, np.vstack((coords, [np.nan, np.nan])), np.arange(n) < n - 1, "earlier_reports_only"
     )

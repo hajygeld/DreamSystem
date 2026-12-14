@@ -10,10 +10,11 @@ authors:
     given-names: "Hajymyrat"
     alias: "Ata"
 abstract: >-
-  Dream System uses a sleeper’s earlier diary and home EEG to match two dream reports
-  to their nights. The software reproduces the home benchmark, reads each recording
-  separately and tests individual dream details. It also compares recording conditions
-  and checks summary statistics from other sleep studies.
+  Dream System combines five fine-tuned REVE-large EEG transformers with a multilingual
+  M-CLIP report encoder and a personalised kernel-based reader. It uses a sleeper’s
+  earlier diary to predict broad differences between dreams from home EEG. The software
+  reproduces the paired comparisons, shows how earlier reports contribute to each
+  prediction and tests whether EEG helps identify individual dream details.
 keywords:
   - dreams
   - EEG

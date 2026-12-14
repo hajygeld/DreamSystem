@@ -14,7 +14,7 @@ The home study covers **87 recordings from 13 people**. The same recordings appe
 | [Recording comparisons](experiments/data/recordings.npz) | Sixteen feature matrices, three sets of row indices and three matrices for centring and time correction. The full set has 87 recordings. The frontal and posterior subsets have 80 and 74. |
 | [Other studies](experiments/README.md) | Counts and distributions for the richness, 101 Nights and SCAN checks. Readers can verify the calculations described there. The individual records needed to refit those studies are absent. |
 
-The interactive viewer displays derived scores, sleep stages, night numbers and ratings. Sleeper numbers run from 1 to 13 in both viewers. They correspond to the order of the public study identifiers in the benchmark bank.
+The interactive viewer displays derived scores, sleep stages, night numbers and ratings. The pair explorer also shows the signed weights for each earlier report, the predicted changes along two scene coordinates, the difference between the two withheld reports’ coordinates and the final score. These quantities are computed from the benchmark and separate-reading banks. Sleeper numbers run from 1 to 13 in both viewers. They correspond to the order of the public study identifiers in the benchmark bank.
 
 ## Reports and privacy
 

@@ -4,6 +4,8 @@
 
 Could we have made the first reading before the second night happened? In the original analysis, we used only earlier diary entries for the main comparison, but EEG from later nights helped set the scale of the signal. Here we went back to all 87 recordings and processed them one at a time.
 
+Run `python trace_pair.py 8` and `python trace_pair.py 10` from the bundle root to compare two readings of night 7 with the same three earlier entries. The [worked example](../TECHNICAL_NOTE.md#3-model-architecture) explains the weights and the signs of both scores.
+
 ## What each prediction could use
 
 For both nights in a pair, we stopped the diary and the EEG history just before the earlier night. We then added only the recording to be read, its position in the series and its supplied sleep stage. A night can appear in several pairs with different amounts of history.

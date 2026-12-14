@@ -6,7 +6,7 @@
     <title>Dream System · Home EEG and dream content</title>
     <meta
       name="description"
-      content="Explore the 63 comparisons behind a home EEG study of dream reports. Inspect predictions, controls and the limits of single-night reconstruction."
+      content="Explore how Dream System uses EEG transformers and a personal dream diary to distinguish dreams. Inspect the model’s weights, predictions and controls."
     />
     <meta name="theme-color" content="#090d19" />
     <link rel="icon" href="mark.svg" />
@@ -40,8 +40,8 @@
           <div class="wrap inset">
             <h1>Can home EEG tell<br /><em>two dreams apart?</em></h1>
             <p>
-              Using home EEG and a sleeper’s earlier diary, Dream System matched two dream reports
-              to the right nights in <strong>47 of 63 comparisons.</strong>
+              Dream System uses machine learning to connect home EEG with a sleeper’s dream diary.
+              It matched two reports to the right nights in <strong>47 of 63 comparisons.</strong>
             </p>
             <div class="actions">
               <button class="primary" data-try>
@@ -68,6 +68,31 @@
               <span><i></i>Matched</span><span><i class="wrong"></i>Missed</span>
             </div>
           </div>
+          <section class="inside" aria-labelledby="inside-heading">
+            <div>
+              <h2 id="inside-heading">How the diary shapes a prediction</h2>
+              <p>
+                Five fine-tuned REVE-large transformers read the EEG in two-second windows.
+                M-CLIP turns each earlier dream report into a numerical description.
+                Dream System compares brain activity across nights to decide how much weight
+                to give each report.
+              </p>
+              <p>
+                In this example, sleeper 4 had three earlier diary entries. Change the second
+                night and watch the weights for night 7. Its reading stays exactly the same,
+                even when the outcome changes.
+              </p>
+              <a class="link" href="Methods.html#architecture">Read the model architecture
+                <span data-icon="arrow"></span></a>
+            </div>
+            <div class="worked">
+              <div class="switch" role="group" aria-label="Compare a second night with night 7">
+                <button data-example="8" aria-pressed="true">Nights 7 and 9</button>
+                <button data-example="10" aria-pressed="false">Nights 7 and 15</button>
+              </div>
+              <div id="example" aria-live="polite"></div>
+            </div>
+          </section>
           <div class="callout">
             <div>
               <h2>Can it name a detail from one night?</h2>
@@ -82,8 +107,8 @@
       <section id="pairs" class="wrap view subpage" aria-labelledby="pair-title" hidden>
         <h1 id="pair-title">Pair explorer</h1>
         <p class="lede">
-          Choose two nights from one sleeper. Compare the system’s predicted changes with the
-          reports’ blinded AI ratings.
+          Choose two nights from one sleeper. Inspect the weights on earlier diary entries and compare
+          the predicted changes with blinded AI ratings of both reports.
         </p>
         <div class="filters">
           <label

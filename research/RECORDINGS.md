@@ -2,6 +2,12 @@
 
 Run commands from the folder containing `run.py`. If you want to check the reported scores, start with `python run.py`. The numerical features in the download are enough for that. The following steps are for researchers who want to extract features again or try the reader with their own recordings.
 
+## Where the neural networks run
+
+The [model architecture](TECHNICAL_NOTE.md#3-model-architecture) describes two paths through the software. Five fine-tuned REVE-large models turn EEG windows into features. M-CLIP encodes the reports you provide. The reader then uses the earlier recordings and reports to personalise its predictions without updating the neural weights.
+
+Both LODE rebuilds below rerun the EEG models and reuse the supplied report targets. The new-sleeper command also encodes the supplied reports. If you only want to inspect the weights for a benchmark pair, `python trace_pair.py 8` uses the stored features and requires only NumPy.
+
 ## Files you will need
 
 The raw pipeline requires **five decoder checkpoints**. They are several gigabytes in total and are absent from this repository. This preview has no checkpoint download. The DOI in the archived instructions is a placeholder. The [decoder inventory](release/DECODERS.md) describes the training and [decoders.json](release/data/decoders.json) lists the expected hashes.

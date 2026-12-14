@@ -2,15 +2,23 @@
 
 Hajymyrat (Ata) Geldimuradov · Research preview 0.1.1
 
-[Study overview](DreamSystem.pdf) · [Inspect the 37 pairs](Explore-pairs.html) · [Technical note](TECHNICAL_NOTE.md) · [Data sources](DATA_CARD.md)
+[Study overview](DreamSystem.pdf) · [Inspect the 37 pairs](Explore-pairs.html) · [Model architecture](TECHNICAL_NOTE.md#3-model-architecture) · [Technical note](TECHNICAL_NOTE.md) · [Data sources](DATA_CARD.md)
 
-A sleeper records two nights of EEG at home and describes each dream the next morning. Given a diary from earlier nights, can we tell which report belongs to which recording?
+Dream System is a multimodal machine learning system for personalised dream decoding. The goal is to reconstruct dream content from sleep EEG. Its current reader predicts how a dream differs from the sleeper’s usual reports along two broad dimensions.
+
+Five fine-tuned REVE-large transformers process the EEG. M-CLIP encodes diary entries in the language the sleeper used. The reader compares a new recording with earlier ones, then uses those similarities to weight their reports. This is how the model adapts to a sleeper while keeping all five neural networks fixed.
 
 Dream System matched both reports to the right nights in **47 of 63 pairs**. The original analysis processed all of a sleeper’s recordings together, so later EEG could influence an earlier reading. We went back to the recordings and processed each night separately. With that restriction, the system matched **28 of 37 eligible pairs**. The original method matched 31 of those same 37.
 
 Open [Explore-pairs.html](Explore-pairs.html) in a browser to see all 28 matches and nine misses. Each comparison shows what the model predicted and how a blinded annotator rated the reports. A model can match the pair and still get details wrong. Asked to name one detail from a single dream, the experimental reader and the diary alone each made 26 supported choices in 61 attempts.
 
 The home study had 13 participants. Seven had enough earlier recordings for the separate readings. The pairs shared nights, and we developed the method on this cohort. A blind test with a different recording setup matched 19 of 42 pairs, consistent with its controls.
+
+## Follow one prediction
+
+The [architecture and worked example](TECHNICAL_NOTE.md#3-model-architecture) explain how 15 EEG representations, four measures of similarity and nine weighting rules combine into one reading. After installing NumPy, try `python trace_pair.py 8`. It prints the weight of each earlier report, the two predictions and the final score.
+
+Next run `python trace_pair.py 10`. Both pairs include night 7. Its prediction stays the same when the other night changes. One pair matches, the other misses. Add `--method original` to see how processing the full EEG series changes the weights.
 
 ## Reproduce the study
 
@@ -21,7 +29,7 @@ python -m pip install -r requirements.txt
 python run.py
 ```
 
-The default command checks file hashes, recomputes the benchmark scores and regenerates the separate readings. It checks all 85 combinations of night and diary history with unavailable inputs masked. It then combines the supplied control distributions to calculate the exact probabilities for the 37 pairs.
+The default command starts from stored neural features and report coordinates. It checks file hashes, recomputes the benchmark scores and regenerates the separate readings. It checks all 85 combinations of night and diary history with unavailable inputs masked. It then combines the supplied control distributions to calculate the exact probabilities for the 37 pairs.
 
 | To investigate | Command |
 |---|---|

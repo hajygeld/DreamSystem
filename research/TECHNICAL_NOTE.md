@@ -1,5 +1,7 @@
 # Dream System 0.1.1
 
+Dream System is a multimodal machine learning system for personalised dream decoding. The goal is to reconstruct dream content from sleep EEG. Its current reader predicts how a dream differs from the sleeper’s usual reports along two broad dimensions.
+
 ## 1. What can home EEG tell us about a dream?
 
 Take two morning reports and two EEG recordings from the same sleeper. Can we assign both reports to the correct nights? With a diary of earlier dreams, Dream System matched **47 of 63 pairs** from 13 people. We then asked whether the first night’s reading depended on having the second recording. When we processed each recording separately, the system matched **28 of 37 eligible pairs** from seven of the same people.
@@ -8,7 +10,7 @@ On those same 37 pairs the original method matched 31. Processing the recordings
 
 Can the system name a detail from one dream before seeing the report? When asked to choose one of five possible details, the diary alone and the diary with EEG each scored 26 out of 61. EEG corrected one answer and turned one correct answer into an error.
 
-This note covers the full research bundle. File paths start in the directory containing `run.py`. The historical benchmark in `release/` remains unchanged. For the current results, scope and corrections, use this note.
+This note covers the full research bundle. File paths start in the directory containing `run.py`. Section 3 follows a prediction from EEG and diary entries to the final assignment. The historical benchmark in `release/` remains unchanged.
 
 ## 2. Recordings and eligibility
 
@@ -18,13 +20,80 @@ The benchmark includes 87 recordings from 13 sleepers with at least four usable 
 
 There were 140 pairs from the same sleeper, session and sleep stage. Requiring two reports from before the earlier test night left 63 pairs. Requiring three left 37, drawn from 38 distinct test nights. Five people contributed 50 of the 63 original pairs. A pair of nights counts once even though the assignment determines where both reports go. A night can appear in multiple pairs.
 
-## 3. How a reading is made
+## 3. Model architecture
 
-Five neural decoders process two-second EEG windows. Their outputs and intermediate features yield 15 representations of each recording. We trained the decoders on picture viewing, imagery and cued sleep tasks. Dream reports also entered training through a separate output adapter. That adapter is disabled for this analysis. Joint gradient clipping during training allowed an indirect influence. The [decoder inventory](release/DECODERS.md) records the checkpoints and their provenance.
+Dream System uses EEG to decide how much weight to give each earlier night. The corresponding diary entries supply the meaning. This separation lets the same neural networks serve different sleepers. A new diary entry changes what the reader can draw on without requiring another round of neural network training.
 
-For each representation, the reader computes four measures of similarity between nights. It removes the fitted contribution of the gap between nights and whether their sleep stages differ. Nine rules turn those similarities into weights for the known diary entries. The reader normalises and averages the weights, then applies them to the known reports after subtracting their mean. The [reader code](release/dreamsystem/core.py) specifies the kernels, normalization and weights.
+### From scalp voltages to a representation of each night
 
-Each report is represented by a multilingual text embedding mapped into image space. Two fixed directions derived from picture targets give a pair of numbers for each report. We call them scene coordinates. A prediction gives a direction relative to the sleeper’s diary mean. It cannot by itself identify an object or generate report text.
+We started with IMT Atlantique’s pretrained **REVE-large** EEG transformer. For each of five decoders, we fine-tuned the top eight transformer layers and the query token used for attention pooling. The encoder combines an attention-weighted average with a simple average across electrodes and time patches. Concatenating them gives 2,432 numbers per two-second window. We added a projection head that combines a linear layer with a small neural network and normalises the result to a 768-dimensional vector.
+
+Training used picture viewing, mental imagery and cued sleep tasks with image embeddings as targets. Four checkpoints used different random seeds for the same training procedure. A fifth used a different amplitude scaling procedure. The [decoder inventory](release/DECODERS.md) gives their training history and hashes. The [encoder and projection head](release/dreamsystem/pipeline/_decoder.py) show which parameters could change.
+
+Dream and waking-thought reports also appeared during training. Their loss updated a separate low-rank adapter. Joint gradient clipping allowed an indirect effect on the size of updates to the shared network. We switch the adapter off when reading the home recordings. All five sets of neural weights stay fixed.
+
+The [recording pipeline](release/dreamsystem/pipeline/recording.py) filters the signal, checks for artefacts and estimates the start of arousal. The study supplies sleep stage. We run the decoders on overlapping two-second windows spaced one second apart. The [feature extraction code](release/dreamsystem/pipeline/extract.py) retains both the projected outputs and intermediate features from the first decoder.
+
+The [15 representations](release/dreamsystem/pipeline/_views.py) describe different aspects of the same recording. Together they occupy 3,711 columns in the benchmark feature bank.
+
+| Representations | What they preserve |
+|---|---|
+| Six projections | Alternative projections of the decoder outputs, including different ways to combine the five models and a correction for resampling |
+| Three further views | The combined 768-dimensional output, the first decoder’s 2,432 encoder features and similarities computed separately for each decoder |
+| Six summaries over time | Mean, median, trimmed mean, recent windows, windows furthest from the recording mean and covariance |
+
+### From diary entries to scene coordinates
+
+The [report encoder](release/dreamsystem/pipeline/text.py) uses **M-CLIP**, a multilingual model based on XLM-RoBERTa, to embed each report in its original language. We average the text segments by token count. A fixed linear transformation maps the text representation into a 768-dimensional image embedding space. After normalisation and centring, the reader projects the report onto two fixed directions derived from picture-viewing targets.
+
+We call the resulting two numbers *scene coordinates*. Neither coordinate has a single label such as “outdoors”. The neural decoders and the report encoder both use visual representations, but the assignment does not depend on directly matching the EEG vector to a sentence. The connection between a sleeper’s EEG and the meaning of the diary comes from their earlier paired recordings and reports.
+
+### How a sleeper’s history changes the prediction
+
+The [reader](release/dreamsystem/core.py) compares recordings within a sleeper. For each EEG representation, it computes four similarities and regresses out the fitted effects of distance between nights and differences in sleep stage. Nine rules convert the adjusted similarities into signed weights on the earlier nights.
+
+| Component | Choices |
+|---|---|
+| Four similarity measures | Cosine similarity, dot product, Gaussian kernel and a bounded dot product |
+| One linear rule | Centred similarity to the earlier recordings |
+| Three regularised solutions | Ridge penalties of 0.1, 1 and 10 |
+| Three softmax rules | Temperatures of 0.5, 1 and 2 |
+| Two nearest-neighbour rules | Use the closest recording or the closest two |
+
+The reader averages **15 × 4 × 9 = 540 combinations**. They share the same five neural decoders. Each rule’s weights are normalised by the sum of their absolute values, with a numerical safeguard for zero. The averaged weights sum to zero. Positive weights add an earlier report’s deviation from the diary mean, and negative weights subtract it.
+
+For each test night, the calculation is
+
+```text
+prediction = sum over earlier nights i of
+             weight[i] × (report_coordinates[i] − mean_diary_coordinates)
+```
+
+The EEG weights are computed without reading any report. Only then do the known diary coordinates enter. We use the same calculation for both test nights. The two withheld reports enter when we score the result.
+
+### A worked example from sleeper 4
+
+In pair 8, we read nights 7 and 9 separately using nights 3, 4 and 5 as the common history. Each column below shows the weights that the reader assigned to those earlier reports.
+
+| Earlier diary entry | Weight for night 7 | Weight for night 9 |
+|---|---:|---:|
+| Night 3 | −0.014591 | −0.132466 |
+| Night 4 | +0.155263 | +0.033110 |
+| Night 5 | −0.140672 | +0.099356 |
+
+For night 7 the reader gave the strongest positive weight to night 4. Night 5 contributed in the opposite direction. The predicted changes from the diary mean were (−0.02355, +0.05015) for night 7 and (−0.03707, +0.06280) for night 9. The difference between the withheld reports pointed in a similar direction to the difference between the predictions. Their dot product was **+0.002204**, a match.
+
+Pair 10 used the same history and compared night 7 with night 15. The prediction for night 7 was identical. The new comparison gave **−0.000343**, a miss. The sign determines the assignment. The magnitude is specific to the coordinate scale and does not give a probability of success.
+
+Run [trace_pair.py](trace_pair.py) from the bundle root to see the weights, coordinates and final calculation. Pair numbers follow the interactive study.
+
+```sh
+python trace_pair.py 8
+python trace_pair.py 10
+python trace_pair.py 10 --method original
+```
+
+### Two ways to process the EEG
 
 **Original benchmark.** Earlier-only calibration restricts the reports. The EEG preprocessing uses the sleeper’s full series, including later nights. It also removes a trend in night number and clock time estimated from other people in the study.
 
@@ -83,7 +152,7 @@ With separate readings, the ten- and six-rating comparisons scored 20/37 and 25/
 
 **Presence or absence.** We counted a rating of 2 or 3 as clearly present. The diary predicted presence when more than half of its entries met that threshold. The EEG version adjusted the diary’s log odds using the predicted change. On 522 yes/no statements about the selected six dimensions across 87 nights, using all other diary entries, the diary alone scored 74.7% and the diary with EEG scored 64.6%. EEG corrected 21 statements and changed 74 correct ones to errors. With earlier entries only, accuracy went from 73.0% to 67.0% on 330 statements. Version 0.1.1 calculates the EEG scale using only the allowed calibration set.
 
-**One choice per night.** A different reader looked for six- and twelve-second patterns shared with earlier recordings. It chose one of five possible details. A rating of at least two counted as support. Both the diary and the EEG-assisted reader scored 26/61. Always choosing outdoors scored 27/61. Of 22 diary errors with a supported alternative, 14 could not be fixed by changing the weight on that reader’s EEG scores, even with hindsight. The [reconstruction report](reconstruction/README.md) explains this bound and the separate simulations.
+**One choice per night.** The experimental reconstruction reader kept the timing of each recording. It compared six- and twelve-second intervals of EEG band power and neural decoder features with intervals from earlier recordings. It used these similarities to adjust the diary’s ranking of five possible details. This experiment ran separately from the 540 combinations in the assignment model. A rating of at least two counted as support. Both the diary and the EEG-assisted reader scored 26/61. Always choosing outdoors scored 27/61. Of 22 diary errors with a supported alternative, 14 could not be fixed by changing the weight on that reader’s EEG scores, even with hindsight. The [reconstruction report](reconstruction/README.md) explains this bound and the separate simulations.
 
 ## 7. Additional experiments
 

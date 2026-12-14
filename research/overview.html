@@ -37,13 +37,14 @@ code{font-size:13px;color:#154984}
 footer{padding-top:10px;border-top:1px solid #ccd6e1;font-size:11.8px}
 a{color:#174d85}
 @media screen and (max-width:650px){main{margin:0;padding:20px}.tiles{grid-template-columns:1fr}header{flex-wrap:wrap}.row{grid-template-columns:125px 1fr 44px}h1{font-size:26px}}
-@media print{body,main{padding:0;margin:0;background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}body{font-size:14.5px;line-height:1.36}article{padding:11px 16px}figure{margin:12px 0}.lead{font-size:17px}}
+@media print{body,main{padding:0;margin:0;background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}body{font-size:14.5px;line-height:1.36}article{padding:11px 16px}figure{margin:10px 0}p{margin-bottom:8px}section{margin-top:10px}.lead{font-size:17px}}
 </style>
 </head>
 <body><main>
 <header><strong>Dream System &nbsp; / &nbsp; 0.1.1</strong><span>Research preview &nbsp; · &nbsp; Draft</span></header>
 <h1>Toward dream reconstruction<br>Home EEG tells two dreams apart</h1>
-<p class="lead">Which dream went with which night? Using a headband and each sleeper’s earlier diary, Dream System matched both reports to the right nights in <strong>three out of four pairs.</strong></p>
+<p class="lead">Using home EEG and a personal diary, Dream System matched two dream reports to the right nights in <strong>three out of four pairs.</strong></p>
+<p>Five fine-tuned REVE-large transformers encode two-second EEG windows. M-CLIP encodes the sleeper’s earlier reports. The reader combines 15 EEG representations, four similarity measures and nine rules to weight those reports and predict how the new dream differs from the diary average.</p>
 <div class="tiles">
 <article><h2>Original home benchmark</h2>
 <div class="between"><span class="n">47 / 63</span><strong>75%</strong></div>
@@ -56,7 +57,7 @@ a{color:#174d85}
 <p>Each reading used one night’s EEG and the same records from at least three earlier nights.</p>
 </article>
 </div>
-<p>Requiring more history left 37 pairs from the same development cohort. The original method scored <strong>31/37</strong> on those pairs. Separate readings retained 28 of those successes.</p>
+<p>Both tests used the same study. The original method matched <strong>31/37</strong> of the pairs eligible for separate readings.</p>
 <figure aria-label="Observed and control percentages on a zero to one hundred percent scale">
 <h2>How often did reassigned EEG match the reports?</h2>
 <div class="row chosen"><span>Correctly aligned EEG</span><div class="bar"><div style="width:75.676%"></div></div><b>75.7%</b></div>
@@ -67,7 +68,7 @@ a{color:#174d85}
 <section><h2>What did the system pick up?</h2>
 <p>With later diary entries included, the predicted change agreed with blinded AI ratings in 62% of pairs across ten dimensions and 67% across six chosen after seeing the results. Food and eating drove much of the agreement.</p></section>
 <section><h2>Can it describe a single dream?</h2>
-<p>When asked to name one detail, the experimental reader made 26 supported guesses in 61 home recordings. The diary alone also scored 26. EEG corrected one choice and turned one correct answer into an error.</p></section>
-<aside><strong>Reproduce the paired results</strong> &nbsp; <code>python run.py</code> &nbsp; · &nbsp; Python and NumPy, no GPU needed.<br>For the additional checks, run <code>python run.py --exact --sampled --events --experiments</code>.</aside>
+<p>When asked to name one detail, the experimental reader made 26 supported guesses in 61 home recordings. The diary alone also scored 26. EEG corrected one answer and spoiled another.</p></section>
+<aside><strong>Follow one prediction</strong> &nbsp; <code>python trace_pair.py 8</code> &nbsp; · &nbsp; Uses stored features and NumPy.<br>Reproduce the study with <code>python run.py --exact --sampled --events --experiments</code>.</aside>
 <footer><strong>Hajymyrat (Ata) Geldimuradov · Dream System</strong> &nbsp; Research software and retrospective analysis. A blind test with different equipment matched 19 of 42 pairs, consistent with its controls. Derived features and report annotations from <a href="https://doi.org/10.6084/m9.figshare.22147085.v1">LODE, The Language of Dreams</a> by V. Elce, D. Bergamo, G. Avvenuti, M. Bellesi and G. Bernardi, DREAM set 3, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Source authors did not conduct or endorse this analysis. Additional sources for the content map are credited in the data card.</footer>
 </main></body></html>

@@ -135,6 +135,59 @@
         (out === "all" || r[key].hit === (out === "hit")),
     );
   }
+  const signed = (n, digits) =>
+    (n < 0 ? "−" : n > 0 ? "+" : "") + Math.abs(n).toFixed(digits);
+  const coordinates = (xs) => "(" + xs.map((x) => signed(x, 6)).join(", ") + ")";
+
+  function weightPlot(r, key) {
+    const { weights } = r[key];
+    // Use one fixed axis across methods and pairs. Each centred weight has magnitude ≤ 0.5.
+    const bar = (w) => {
+      const colour = w < 0 ? "var(--lilac)" : "var(--mint)";
+      const left = 50 + 100 * Math.min(0, w);
+      return `<span class="coefficient" role="cell">
+        <span class="axis" aria-hidden="true"><i style="left:${left}%;width:${Math.abs(w) * 100}%;background:${colour}"></i></span>
+        <span>${signed(w, 4)}</span></span>`;
+    };
+    return `<div class="weights" role="table" aria-label="Signed weights for earlier diary entries">
+      <div role="row"><span role="columnheader">Diary</span>
+      ${r.nights.map((n) => `<span role="columnheader">Night ${n}</span>`).join("")}</div>
+      ${r.diary.map((n, i) => `<div role="row"><span role="rowheader">Night ${n}</span>${bar(weights[0][i])}${bar(weights[1][i])}</div>`).join("")}
+    </div>
+    <p class="small">Each bar starts at zero. Positive weights add the earlier report’s difference from the diary average. Negative weights subtract it.</p>`;
+  }
+
+  function example(id) {
+    const r = pairs[id - 1];
+    all("[data-example]").forEach((b) => b.setAttribute("aria-pressed", Number(b.dataset.example) === id));
+    $("example").innerHTML = `${weightPlot(r, "separate")}
+      <div class="split">${tag(r.separate.hit)}
+      <a class="link" href="#pairs/separate/${id}">Inspect pair ${id} ${icon("arrow")}</a></div>`;
+  }
+  example(8);
+
+  function trace(r, key) {
+    const { prediction, margin } = r[key];
+    const [a, b] = r.nights;
+    const delta = prediction[0].map((x, i) => x - prediction[1][i]);
+    return `<details class="disclosure trace">
+      <summary>How did the diary shape each prediction?</summary>
+      <p>The reader calculated these weights from EEG, recording order and sleep stage. Only the ${r.history} earlier reports shown here contributed to the predictions.</p>
+      ${weightPlot(r, key)}
+      <p>Each reading is a weighted sum of the earlier reports’ two scene coordinates relative to the diary average.</p>
+      <dl>
+        <dt>Prediction for night ${a}</dt><dd>${coordinates(prediction[0])}</dd>
+        <dt>Prediction for night ${b}</dt><dd>${coordinates(prediction[1])}</dd>
+        <dt>Predicted difference</dt><dd>${coordinates(delta)}</dd>
+        <dt>Withheld report difference</dt><dd>${coordinates(r.reportDelta)}</dd>
+        <dt>Dot product</dt><dd>${margin > 0 ? "+" : ""}${margin.toPrecision(5)}</dd>
+      </dl>
+      <p>We subtract night ${b} from night ${a}. The two withheld reports enter only at scoring. The ${margin > 0 ? "positive dot product favours the correct pairing" : "negative dot product favours the swapped pairing"}. The display rounds the numbers after scoring.</p>
+      <a class="link" href="Methods.html#architecture">Read the model architecture ${icon("arrow")}</a>
+      <code>python trace_pair.py ${r.id} --method ${key}</code>
+    </details>`;
+  }
+
   function showPair(id, save = true) {
     const key = method(),
       rows = eligible();
@@ -180,11 +233,12 @@
         <p class="small" aria-live="polite">Pair ${pad(pairID)} for sleeper ${r.who} · ${r.stage} sleep · ${r.history} earlier diary entries</p>
         <div class="pair-summary"><p>For night ${a} compared with night ${b}, the two strongest predictions were <strong>${changed}</strong>.</p>
         <p class="small">${hit ? "The two reports matched the correct nights." : "The system assigned each report to the other night."} The overall decision uses two scene coordinates. Individual details can disagree with it.</p></div>
+        ${trace(r, key)}
         <div class="table-wrap"><table aria-label="Predicted changes and blinded report ratings"><thead><tr>${headers.map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${table}</tbody></table></div>
         <p class="small">Blinded AI ratings range from 0 (absent) to 3 (dominant). Rows are ordered by the magnitude of the predicted change. Equal ratings give no direction to check.</p>
-        <details class="disclosure"><summary>How was this comparison scored?</summary>
-          <p>${model} We use the two withheld reports to score the prediction. We subtract night ${b} from night ${a} for both the predictions and the reports. A positive dot product between those two differences counts as a match.</p>
-          <p>The ten predictions translate the same two coordinates using a map learned from other sleepers’ reports. They describe relative changes. Raw EEG and report text are omitted. Sleeper numbers follow the full 13-person study.</p></details>
+        <details class="disclosure"><summary>What do the ten ratings mean?</summary>
+          <p>${model} The ten rows help interpret a single two-coordinate prediction. Each row estimates which report describes more of that detail.</p>
+          <p>Other sleepers’ reports supplied the mapping from coordinates to ratings. The ratings of these two reports were withheld until scoring. Raw EEG and report text are omitted. Sleeper numbers follow the full 13-person study.</p></details>
         ${r[flip] ? `<p class="disclosure"><a href="#pairs/${flip}/${r.id}" class="link">Open this pair with ${flip === "original" ? "the original benchmark" : "separate readings"} ${icon("arrow")}</a></p>` : ""}
       </article>`;
   }
@@ -281,22 +335,32 @@
   }
   const stepsInfo = [
     [
-      "Start with one sleeper",
-      "Earlier EEG",
-      "Dream diary",
-      "The home study paired recordings with morning dream reports. The original test requires at least two earlier entries. The separate replay requires three. Sleep stage was supplied.",
+      "Read the EEG",
+      "Sleep EEG",
+      "Five decoders",
+      "We fine-tuned five versions of the REVE-large transformer to read two seconds of brain activity at a time. The system combines their outputs into 15 representations of each night. Some describe the whole recording. Others preserve how the signal changed over time.",
+      "pulse", "layers", "→",
     ],
     [
-      "Read two later nights",
-      "Night A",
-      "Night B",
-      "The reader compares EEG from up to 118 seconds before the awakening guard with earlier recordings. Their diary entries help predict two broad scene coordinates. In the separate replay, each reading has no access to the other test recording.",
+      "Encode the diary",
+      "Earlier reports",
+      "Two coordinates",
+      "M-CLIP encodes each earlier dream report in the sleeper’s language. A transformation maps it into the same visual space used in decoder training. Two numbers locate each report along broad scene dimensions.",
+      "book", "layers", "→",
+    ],
+    [
+      "Personalise the reading",
+      "EEG weights",
+      "Earlier reports",
+      "For each of the 15 representations, the reader compares nights four ways and applies nine weighting rules. It averages all 540 combinations. The resulting weights tell us how to combine this sleeper’s earlier reports. The neural networks stay fixed.",
+      "pulse", "book", "×",
     ],
     [
       "Reveal both reports",
       "Direct",
       "Swapped",
-      "After both predictions are fixed, the scorer compares the two assignments. The closer match wins. The system matched 28 of 37 pairs in the separate replay. That comparison alone cannot describe the content of a single dream.",
+      "Only after both predictions are fixed do we compare them with the two possible report assignments. With each recording processed separately, Dream System matched 28 of 37 pairs. You can inspect the weights behind each match and miss.",
+      "check", "shuffle", "or",
     ],
   ];
   const modal = $("modal");
@@ -351,18 +415,18 @@
     $("close").focus();
   }
   function tour(n) {
-    const [title, a, b, text] = stepsInfo[n];
+    const [title, a, b, text, left, right, connector] = stepsInfo[n];
     const item = (type, label) => `<div>${icon(type)}${label}</div>`;
     openDialog(`<h2 id="modal-title">${title}</h2>
-      <div class="flow">${item(n === 2 ? "check" : "pulse", a)}${n === 0 ? "+" : n === 1 ? "&" : "or"}${item(["book", "pulse", "shuffle"][n], b)}</div>
+      <div class="flow">${item(left, a)}${connector}${item(right, b)}</div>
       <p>${text}</p><div class="actions">${n ? `<button class="outline" data-step="${n - 1}">Back</button>` : ""}
-      ${n === 2 ? `<a class="primary" href="#pairs">Explore pairs ${icon("arrow")}</a>` : `<button class="primary" data-step="${n + 1}">Next ${icon("arrow")}</button>`}</div>`);
+      ${n === stepsInfo.length - 1 ? `<a class="primary" href="#pairs/separate/8">Explore pairs ${icon("arrow")}</a>` : `<button class="primary" data-step="${n + 1}">Next ${icon("arrow")}</button>`}</div>`);
   }
   $("cite").onclick = () =>
     openDialog(`<h2 id="modal-title">Cite &amp; reproduce</h2>
     <p>Geldimuradov, Hajymyrat (Ata). Dream System. Version 0.1.1, 2026. ${study.doi ? "https://doi.org/" + study.doi : "Research preview. DOI pending."}</p>
     <p>Extract the bundle and run these commands from its root with Python 3.10 or newer. The included numerical inputs work on CPU.</p>
-    <code>python -m pip install -r requirements.txt\npython run.py --exact --events --experiments</code>
+    <code>python -m pip install -r requirements.txt\npython trace_pair.py 8\npython run.py --exact --events --experiments</code>
     <p class="small">To <a href="Methods.html#recordings">start from raw EEG</a>, you’ll need the original LODE recordings and five decoder checkpoints. The checkpoints are outside this download.</p>
     <p class="small"><a href="CITATION.cff" download>Citation file</a> · <a href="LICENSE.txt">Software terms</a> · <a href="DreamSystem.zip.sha256" download>SHA-256</a></p>
     <div class="actions"><a href="DreamSystem.zip" download class="primary">${icon("download")}Research bundle</a></div>`);
@@ -393,6 +457,7 @@
     if (b.to) location.hash = b.to;
     if (b.cohort) overview(b.cohort === "same");
     if ("tour" in b) tour(0);
+    if (b.example) example(+b.example);
     if ("try" in b) challenge();
     if ("answer" in b) reveal(Number(b.answer));
     if ("step" in b) tour(+b.step);

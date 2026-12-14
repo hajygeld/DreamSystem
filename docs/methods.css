@@ -45,6 +45,8 @@ article { padding: 3rem 0; border-bottom: 1px solid var(--line); }
 h1, h2, h3 { font: 400 2rem/1.2 Georgia, serif; text-wrap: balance; }
 h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); margin: 0; }
 h2 { margin: 2.2rem 0 1rem; color: #d4cbff; }
+h3 { font-size: 1.45rem; margin: 2em 0 .6em; }
+#architecture { scroll-margin-top: 2rem; }
 li + li { margin-top: .6em; }
 code, pre { font: .91em/1.6 Consolas, monospace; color: #d8d1ff; }
 pre, .scroll { overflow-x: auto; }

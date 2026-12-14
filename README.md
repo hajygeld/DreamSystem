@@ -1,16 +1,42 @@
 # Dream System
 
-**Can home EEG tell two dreams apart?** Given a sleeper’s earlier diary, Dream System matched two dream reports to the right nights in **47 of 63 comparisons**. When we processed each recording separately, the system matched **28 of 37 eligible pairs**.
+**Dream System is a multimodal machine learning system for personalised dream decoding.** It combines five fine-tuned EEG transformers with M-CLIP, a multilingual text encoder that reads the sleeper’s earlier diary entries. The goal is to reconstruct dream content from brain activity recorded during sleep.
 
-[One-page overview](docs/DreamSystem.pdf) · [Explore the study](#explore-the-study) · [Technical note](research/TECHNICAL_NOTE.md) · [Reproduce the results](#reproduce-the-results) · [Citation](CITATION.cff)
+**Can home EEG tell two dreams apart?** In a study of 13 sleepers, Dream System matched two dream reports to the right nights in **47 of 63 comparisons**. When we processed each recording separately, the system matched **28 of 37 eligible pairs**.
+
+[One-page overview](docs/DreamSystem.pdf) · [Model architecture](#model-architecture) · [Explore the study](#explore-the-study) · [Technical note](research/TECHNICAL_NOTE.md) · [Reproduce the results](#reproduce-the-results) · [Citation](CITATION.cff)
 
 ![The interactive study compares the original benchmark with readings made one night at a time](preview.png)
+
+## Model architecture
+
+A new night poses two questions. Which earlier recordings does its EEG resemble? What did the sleeper report on those mornings? Dream System keeps the two questions separate until it makes a prediction.
+
+```mermaid
+flowchart TD
+    A["New and earlier sleep EEG"] --> B["Five fine-tuned REVE-large decoders"]
+    B --> C["15 representations of each recording"]
+    C --> D["4 similarity measures × 9 weighting rules"]
+    D --> W["Signed weights for earlier nights"]
+    E["Earlier dream reports"] --> F["M-CLIP multilingual text encoder"]
+    F --> G["Two scene coordinates per report"]
+    W --> H["Predicted change from the sleeper’s diary mean"]
+    G --> H
+```
+
+**EEG.** We fine-tuned the upper eight transformer layers and attention query of REVE-large and added a neural projection head. The five decoders read overlapping two-second windows. Their outputs capture patterns across electrodes and over time.
+
+**Diary.** M-CLIP encodes each report in its original language. A fixed transformation maps the text into a visual representation. Two coordinates summarise where the report falls in that space.
+
+**Personal calibration.** The reader combines 15 EEG representations, four similarity measures and nine weighting rules, including ridge regression and nearest neighbours. It averages these **540 combinations** to decide how much each earlier report contributes. The five neural networks stay fixed as the diary grows.
+
+The [technical note](research/TECHNICAL_NOTE.md#3-model-architecture) follows a real prediction through the [EEG decoders](research/release/dreamsystem/pipeline/_decoder.py), [report encoder](research/release/dreamsystem/pipeline/text.py) and [personalised reader](research/release/dreamsystem/core.py).
 
 ## Explore the study
 
 Clone or download the repository and open [docs/index.html](docs/index.html) in a browser. Keep the folder together. The study works offline.
 
-Try assigning two reports to their nights, then reveal the answer. The pair explorer shows every match and miss. You can switch between the two methods, inspect the predictions for each sleeper and see how often reassigning EEG would produce a result as good as the observed one.
+Try assigning two reports to their nights, then reveal the answer. In the pair explorer, open **How did the diary shape each prediction?** to see the actual weights and the calculation behind any match or miss. Compare pairs 8 and 10 with separate readings. Both use the same prediction for night 7, yet only one pair matches.
 
 ## Two ways to read the same nights
 
@@ -28,9 +54,9 @@ We then reassigned EEG recordings within each sleeper, stage and session. Free s
 
 ## How much of a dream can it describe?
 
-When the diary included later nights, predicted changes across ten broad dimensions agreed in direction with blinded AI ratings in **62% of comparisons**. The figure rose to **67%** for six dimensions selected after seeing the results. Food and eating accounted for much of the agreement.
+A linear map fitted on other people’s reports translates the two scene coordinates into predicted changes across ten broad dimensions, including setting, travel and food. When the diary included later nights, those changes agreed in direction with blinded AI ratings in **62% of comparisons**. The figure rose to **67%** for six dimensions selected after seeing the results. Food and eating accounted for much of the agreement.
 
-Naming a detail from a single dream proved harder. In [61 attempts](research/reconstruction/README.md), the experimental EEG reader and the diary alone each made 26 supported choices. The interactive study shows all 61, including the four nights when EEG changed the answer.
+A separate experimental reader searched for recurring patterns in six- and twelve-second EEG intervals. Its task was to name one detail from a single dream. In [61 attempts](research/reconstruction/README.md), the experimental EEG reader and the diary alone each made 26 supported choices. The interactive study shows all 61, including the four nights when EEG changed the answer.
 
 ## Reproduce the results
 
@@ -42,7 +68,7 @@ python -m pip install -r requirements.txt
 python run.py
 ```
 
-The [research guide](research/README.md) explains the optional checks. To repeat the controls, run the reconstruction tests, compare recording conditions and check the external study totals, continue in the same directory.
+Run `python trace_pair.py 8` to inspect the worked example. These commands start from stored neural features. The [research guide](research/README.md) explains the optional checks. To repeat the controls, run the reconstruction tests, compare recording conditions and check the external study totals, continue in the same directory.
 
 ```sh
 python run.py --sampled --exact --events --experiments
@@ -50,7 +76,7 @@ python -m pip install pytest
 python -m pytest -q release/tests tests
 ```
 
-[Additional experiments](research/experiments/README.md) covers recording length, filtering, electrode choice and the results from other studies. The [recording guide](research/RECORDINGS.md) lists the original files and five decoder checkpoints needed to start from EEG waveforms. The repository contains derived numerical inputs, including public study identifiers. See the [data card](research/DATA_CARD.md) for provenance and privacy.
+The [additional experiments](research/experiments/README.md) cover recording length, filtering, electrode choice and the results from other studies. The [recording guide](research/RECORDINGS.md) lists the original files and five decoder checkpoints needed to start from EEG waveforms. The repository contains derived numerical inputs, including public study identifiers. See the [data card](research/DATA_CARD.md) for provenance and privacy.
 
 The [research ZIP](docs/DreamSystem.zip) contains the same files as `research/`. Verify it with the [SHA-256 checksum](docs/DreamSystem.zip.sha256). Inside that folder, `release/` preserves the original benchmark and its historical documentation. The [technical note](research/TECHNICAL_NOTE.md) covers the complete study.
 
