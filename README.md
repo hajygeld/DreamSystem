@@ -1,6 +1,6 @@
 # Dream System
 
-**Dream System is a multimodal machine learning system for personalised dream decoding.** It combines five fine-tuned EEG transformers with M-CLIP, a multilingual text encoder that reads the sleeper’s earlier diary entries. The goal is to reconstruct dream content from brain activity recorded during sleep.
+**Dream System is a multimodal machine learning system for personalized dream decoding.** It combines five fine-tuned EEG transformers with M-CLIP, a multilingual text encoder that reads the sleeper’s earlier diary entries. The goal is to reconstruct dream content from brain activity recorded during sleep.
 
 **Can home EEG tell two dreams apart?** In a study of 13 sleepers, Dream System matched two dream reports to the right nights in **47 of 63 comparisons**. When we processed each recording separately, the system matched **28 of 37 eligible pairs**.
 
