@@ -4,7 +4,7 @@
 
 **Can home EEG tell two dreams apart?** In a study of 13 sleepers, Dream System matched two dream reports to the right nights in **47 of 63 comparisons**. When we processed each recording separately, the system matched **28 of 37 eligible pairs**.
 
-[One-page overview](docs/DreamSystem.pdf) · [Model architecture](#model-architecture) · [Explore the study](#explore-the-study) · [Technical note](research/TECHNICAL_NOTE.md) · [Reproduce the results](#reproduce-the-results) · [Citation](CITATION.cff)
+[One-page overview](docs/DreamSystem.pdf) · [Model architecture](#model-architecture) · [Explore the study](#explore-the-study) · [Technical note](research/TECHNICAL_NOTE.md) · [Reproduce the results](#reproduce-the-results) · [Citation](CITATION.cff) · [Zenodo](https://doi.org/10.5281/zenodo.25223908)
 
 ![The interactive study compares the original benchmark with readings made one night at a time](preview.png)
 
@@ -76,7 +76,7 @@ python -m pip install pytest
 python -m pytest -q release/tests tests
 ```
 
-The [additional experiments](research/experiments/README.md) cover recording length, filtering, electrode choice and the results from other studies. The [recording guide](research/RECORDINGS.md) lists the original files and five decoder checkpoints needed to start from EEG waveforms. The repository contains derived numerical inputs, including public study identifiers. See the [data card](research/DATA_CARD.md) for provenance and privacy.
+The [additional experiments](research/experiments/README.md) cover recording length, filtering, electrode choice and the results from other studies. The [recording guide](research/RECORDINGS.md) lists the original files and five decoder checkpoints needed to start from EEG waveforms. Download `DreamSystem-decoders-0.1.1.zip` (7.9 GB) from [Zenodo](https://doi.org/10.5281/zenodo.25223908) to work with raw EEG. The repository contains derived numerical inputs, including public study identifiers. See the [data card](research/DATA_CARD.md) for provenance and privacy.
 
 The [research ZIP](docs/DreamSystem.zip) contains the same files as `research/`. Verify it with the [SHA-256 checksum](docs/DreamSystem.zip.sha256). Inside that folder, `release/` preserves the original benchmark and its historical documentation. The [technical note](research/TECHNICAL_NOTE.md) covers the complete study.
 

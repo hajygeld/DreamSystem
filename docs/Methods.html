@@ -660,7 +660,7 @@ python trace_pair.py 10 --method original
 <p>The <a href="#note">model architecture</a> describes two paths through the software. Five fine-tuned REVE-large models turn EEG windows into features. M-CLIP encodes the reports you provide. The reader then uses the earlier recordings and reports to personalize its predictions without updating the neural weights.</p>
 <p>Both LODE rebuilds below rerun the EEG models and reuse the supplied report targets. The new-sleeper command also encodes the supplied reports. If you only want to inspect the weights for a benchmark pair, <code>python trace_pair.py 8</code> uses the stored features and requires only NumPy.</p>
 <h2>Files you will need</h2>
-<p>The raw pipeline requires <strong>five decoder checkpoints</strong>. The five files total about 7.9 GB. This repository does not include them, and a separate download is pending. The DOI in the archived instructions is a placeholder. The decoder inventory (<code>release/DECODERS.md</code>) describes the training and decoders.json (<code>release/data/decoders.json</code>) lists the expected hashes.</p>
+<p>The raw EEG pipeline uses <strong>five decoder checkpoints</strong>. Download <code>DreamSystem-decoders-0.1.1.zip</code> (7.9 GB) from <a href="https://doi.org/10.5281/zenodo.25223908">Dream System on Zenodo</a>. Extract the archive and point <code>--weights</code> to the folder that contains the five <code>run_*</code> folders. The example below calls that folder <code>decoders/</code>. The decoder inventory (<code>release/DECODERS.md</code>) describes the training and decoders.json (<code>release/data/decoders.json</code>) lists the expected hashes.</p>
 <pre><code class="language-text">decoders/
   run_e84/best.pt
   run_e127/best.pt

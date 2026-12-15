@@ -10,7 +10,7 @@ Both LODE rebuilds below rerun the EEG models and reuse the supplied report targ
 
 ## Files you will need
 
-The raw pipeline requires **five decoder checkpoints**. The five files total about 7.9 GB. This repository does not include them, and a separate download is pending. The DOI in the archived instructions is a placeholder. The [decoder inventory](release/DECODERS.md) describes the training and [decoders.json](release/data/decoders.json) lists the expected hashes.
+The raw EEG pipeline uses **five decoder checkpoints**. Download `DreamSystem-decoders-0.1.1.zip` (7.9 GB) from [Dream System on Zenodo](https://doi.org/10.5281/zenodo.25223908). Extract the archive and point `--weights` to the folder that contains the five `run_*` folders. The example below calls that folder `decoders/`. The [decoder inventory](release/DECODERS.md) describes the training and [decoders.json](release/data/decoders.json) lists the expected hashes.
 
 ```text
 decoders/

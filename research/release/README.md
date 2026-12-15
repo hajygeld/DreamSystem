@@ -100,7 +100,7 @@ Annotations of the reports were made by blinded AI raters (ten content dimension
 
 Dream System is **source available under custom terms** (`LICENSE.md`); it is not an OSI-approved open-source licence. Use, modification and redistribution are free, including commercial use, on conditions: keep the copyright notice and the terms, mark modified versions, credit Dream System in products and services, apply it to a person's recordings only with their informed consent, and **cite it in any publication or presentation reporting results materially obtained with it**, using `CITATION.cff` of the version used. The decoder weights also fall under the REVE Responsible Use License (`REVE-LICENSE.md`), and the derived data under the CC BY 4.0 terms of the source datasets (`data/DATA_CARD.md`).
 
-**Cite as:** Geldimuradov, H. (2026). *Dream System: reading broad differences between dreams from home EEG* (version 0.1.1). https://doi.org/[DOI ASSIGNED ON DEPOSIT]
+**Cite as:** Geldimuradov, H. (2026). *Dream System: reading broad differences between dreams from home EEG* (version 0.1.1). https://doi.org/10.5281/zenodo.25223908
 
 ## What would move this forward
 

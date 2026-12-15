@@ -5,14 +5,14 @@ message: >-
 title: "Dream System: reading broad differences between dreams from home EEG"
 type: software
 version: 0.1.1
-date-released: 2026-11-16
+date-released: 2026-12-15
 authors:
   - family-names: "Geldimuradov"
     given-names: "Hajymyrat"
     alias: "Ata"
 identifiers:
   - type: doi
-    value: "[DOI ASSIGNED ON DEPOSIT]"
+    value: "10.5281/zenodo.25223908"
     description: Persistent identifier of this version
 abstract: >-
   A frozen, personally calibrated reader that matches dream reports to the nights they came from using about two

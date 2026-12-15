@@ -41,7 +41,7 @@ The default command starts from stored neural features and report coordinates. I
 | The original benchmark’s 200 shuffles and 200 shifts | `python release/reproduce.py --out controls.json` |
 | The test suites, after installing pytest | `python -m pytest -q release/tests tests` |
 
-You can combine the `run.py` options. Allow several minutes for `--exact`. The [recording guide](RECORDINGS.md) lists the additional files needed to start from raw EEG. The five decoder checkpoints are separate from this download.
+You can combine the `run.py` options. Allow several minutes for `--exact`. The [recording guide](RECORDINGS.md) lists the additional files needed to start from raw EEG. The five decoder checkpoints are in `DreamSystem-decoders-0.1.1.zip` on [Zenodo](https://doi.org/10.5281/zenodo.25223908).
 
 ## Reading the results
 
@@ -53,6 +53,8 @@ You can combine the `run.py` options. Allow several minutes for `--exact`. The [
 The `release/` directory preserves the original 0.1.1 benchmark, including the documentation that accompanied it. The technical note above covers the whole bundle and records corrections to that earlier account. The dated protocols describe the planned analyses. The study guides report what ran.
 
 ## Citation and reuse
+
+Geldimuradov, H. (2026). *Dream System: reading broad differences between dreams from home EEG* (Version 0.1.1) [Software]. Zenodo. [10.5281/zenodo.25223908](https://doi.org/10.5281/zenodo.25223908)
 
 Use [CITATION.cff](CITATION.cff) to cite the version you used. See the [software agreement](LICENSE.md) for citation, credit and redistribution requirements and the [decoder license](REVE-LICENSE.md) for restrictions on the models. The original data licenses apply separately.
 

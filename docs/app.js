@@ -422,10 +422,10 @@
   }
   $("cite").onclick = () =>
     openDialog(`<h2 id="modal-title">Cite &amp; reproduce</h2>
-    <p>Geldimuradov, Hajymyrat (Ata). Dream System. Version 0.1.1, 2026. ${study.doi ? "https://doi.org/" + study.doi : "DOI pending."}</p>
+    <p>Geldimuradov, Hajymyrat (Ata). Dream System. Version 0.1.1, 2026. ${study.doi ? `<a href="https://doi.org/${study.doi}">${study.doi}</a>` : ""}</p>
     <p>Extract the bundle and run these commands from its root with Python 3.10 or newer. The included numerical inputs work on CPU.</p>
     <code>python -m pip install -r requirements.txt\npython trace_pair.py 8\npython run.py --exact --events --experiments</code>
-    <p class="small">To <a href="Methods.html#recordings">start from raw EEG</a>, you’ll need the original LODE recordings and five decoder checkpoints. The checkpoints are outside this download.</p>
+    <p class="small">To <a href="Methods.html#recordings">start from raw EEG</a>, you’ll need the original LODE recordings and five decoder checkpoints. ${study.doi ? `Download <a href="https://doi.org/${study.doi}">DreamSystem-decoders-0.1.1.zip</a> (7.9 GB) from Zenodo.` : "The checkpoints are outside this download."}</p>
     <p class="small"><a href="CITATION.cff" download>Citation file</a> · <a href="LICENSE.txt">Software terms</a> · <a href="DreamSystem.zip.sha256" download>SHA-256</a></p>
     <div class="actions"><a href="DreamSystem.zip" download class="primary">${icon("download")}Research bundle</a></div>`);
   $("close").onclick = () => modal.close();

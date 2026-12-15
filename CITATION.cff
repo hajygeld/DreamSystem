@@ -5,10 +5,15 @@ message: >-
 title: "Dream System: reading broad differences between dreams from home EEG"
 type: software
 version: 0.1.1
+date-released: 2026-12-15
 authors:
   - family-names: "Geldimuradov"
     given-names: "Hajymyrat"
     alias: "Ata"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25223908"
+    description: Persistent identifier of this version
 abstract: >-
   Dream System combines five fine-tuned REVE-large EEG transformers with a multilingual
   M-CLIP report encoder and a personalized kernel-based reader. It uses a sleeper’s
