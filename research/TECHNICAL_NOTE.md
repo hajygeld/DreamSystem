@@ -2,9 +2,9 @@
 
 Dream System is a multimodal machine learning system for personalized dream decoding. The goal is to reconstruct dream content from sleep EEG. Its current reader predicts how a dream differs from the sleeper’s usual reports along two broad dimensions.
 
-## 1. What can home EEG tell us about a dream?
+## 1. What can home EEG reveal about a dream?
 
-Take two morning reports and two EEG recordings from the same sleeper. Can we assign both reports to the correct nights? With a diary of earlier dreams, Dream System matched **47 of 63 pairs** from 13 people. We then asked whether the first night’s reading depended on having the second recording. When we processed each recording separately, the system matched **28 of 37 eligible pairs** from seven of the same people.
+Given two morning reports and two EEG recordings from the same sleeper, can Dream System assign both reports to the correct nights? With a diary of earlier dreams, the system matched **47 of 63 pairs** from 13 people. Did the system need the second recording to interpret the first? When it read each recording separately, it matched **28 of 37 eligible pairs** from seven of the same people.
 
 On those same 37 pairs the original method matched 31. Processing the recordings separately cost three matches. Both analyses use one development cohort. A separate blind test on different recordings matched 19 of 42 pairs, consistent with its controls.
 
@@ -26,13 +26,13 @@ Dream System uses EEG to decide how much weight to give each earlier night. The 
 
 ### From scalp voltages to a representation of each night
 
-We started with IMT Atlantique’s pretrained **REVE-large** EEG transformer. For each of five decoders, we fine-tuned the top eight transformer layers and the query token used for attention pooling. The encoder combines an attention-weighted average with a simple average across electrodes and time patches. Concatenating them gives 2,432 numbers per two-second window. We added a projection head that combines a linear layer with a small neural network and normalizes the result to a 768-dimensional vector.
+All five decoders start from IMT Atlantique’s pretrained **REVE-large** EEG transformer. Fine-tuning updated the top eight transformer layers and the query token used for attention pooling in each decoder. The encoder combines an attention-weighted average with a simple average across electrodes and time patches. Concatenating them gives 2,432 numbers per two-second window. A projection head combines a linear layer with a small neural network and normalizes the result to a 768-dimensional vector.
 
 Training used picture viewing, mental imagery and cued sleep tasks with image embeddings as targets. Four checkpoints used different random seeds for the same training procedure. A fifth used a different amplitude scaling procedure. The [decoder inventory](release/DECODERS.md) gives their training history and hashes. The [encoder and projection head](release/dreamsystem/pipeline/_decoder.py) show which parameters could change.
 
-Dream and waking-thought reports also appeared during training. Their loss updated a separate low-rank adapter. Joint gradient clipping allowed an indirect effect on the size of updates to the shared network. We switch the adapter off when reading the home recordings. All five sets of neural weights stay fixed.
+Dream and waking-thought reports also appeared during training. Their loss updated a separate low-rank adapter. Joint gradient clipping allowed an indirect effect on the size of updates to the shared network. Dream System reads the home recordings with the adapter off and all five sets of neural weights fixed.
 
-The [recording pipeline](release/dreamsystem/pipeline/recording.py) filters the signal, checks for artifacts and estimates the start of arousal. The study supplies sleep stage. We run the decoders on overlapping two-second windows spaced one second apart. The [feature extraction code](release/dreamsystem/pipeline/extract.py) retains both the projected outputs and intermediate features from the first decoder.
+The [recording pipeline](release/dreamsystem/pipeline/recording.py) filters the signal, checks for artifacts and estimates the start of arousal. The study supplies sleep stage. The decoders process overlapping two-second windows spaced one second apart. The [feature extraction code](release/dreamsystem/pipeline/extract.py) retains both the projected outputs and intermediate features from the first decoder.
 
 The [15 representations](release/dreamsystem/pipeline/_views.py) describe different aspects of the same recording. Together they occupy 3,711 columns in the benchmark feature bank.
 
@@ -44,9 +44,9 @@ The [15 representations](release/dreamsystem/pipeline/_views.py) describe differ
 
 ### From diary entries to scene coordinates
 
-The [report encoder](release/dreamsystem/pipeline/text.py) uses **M-CLIP**, a multilingual model based on XLM-RoBERTa, to embed each report in its original language. We average the text segments by token count. A fixed linear transformation maps the text representation into a 768-dimensional image embedding space. After normalization and centering, the reader projects the report onto two fixed directions derived from picture-viewing targets.
+The [report encoder](release/dreamsystem/pipeline/text.py) uses **M-CLIP**, a multilingual model based on XLM-RoBERTa, to embed each report in its original language. The encoder averages the segment embeddings, weighting each by its token count. A fixed linear transformation maps the text representation into a 768-dimensional image embedding space. After normalization and centering, the reader projects the report onto two fixed directions derived from picture-viewing targets.
 
-We call the resulting two numbers *scene coordinates*. Neither coordinate has a single label such as “outdoors”. The neural decoders and the report encoder both use visual representations, but the assignment does not depend on directly matching the EEG vector to a sentence. The connection between a sleeper’s EEG and the meaning of the diary comes from their earlier paired recordings and reports.
+The two resulting numbers are the report’s *scene coordinates*. Neither coordinate has a single label such as “outdoors”. The neural decoders and the report encoder both use visual representations, but the assignment does not depend on directly matching the EEG vector to a sentence. The connection between a sleeper’s EEG and the meaning of the diary comes from their earlier paired recordings and reports.
 
 ### How a sleeper’s history changes the prediction
 
@@ -69,11 +69,11 @@ prediction = sum over earlier nights i of
              weight[i] × (report_coordinates[i] − mean_diary_coordinates)
 ```
 
-The EEG weights are computed without reading any report. Only then do the known diary coordinates enter. We use the same calculation for both test nights. The two withheld reports enter when we score the result.
+For each test night, the reader first computes the EEG weights without access to any report. It then applies those weights to the known diary coordinates. Only the scoring step uses the two withheld reports.
 
 ### A worked example from sleeper 4
 
-In pair 8, we read nights 7 and 9 separately using nights 3, 4 and 5 as the common history. Each column below shows the weights that the reader assigned to those earlier reports.
+For pair 8, the reader processed nights 7 and 9 separately. Both predictions used nights 3, 4 and 5 as their common history. Each column below shows the weights that the reader assigned to those earlier reports.
 
 | Earlier diary entry | Weight for night 7 | Weight for night 9 |
 |---|---:|---:|
@@ -97,21 +97,21 @@ python trace_pair.py 10 --method original
 
 **Original benchmark.** Earlier-only calibration restricts the reports. The EEG preprocessing uses the sleeper’s full series, including later nights. It also removes a trend in night number and clock time estimated from other people in the study.
 
-**Separate readings.** We rebuilt features for each recording in isolation. Each reading uses the current recording, its order and supplied stage, and the same earlier EEG and diary history as its partner. The second test recording cannot enter the first prediction or vice versa. Each recording supplies its own amplitude scale. The reader centers features over the allowed recordings without using other people’s time trends. These changes were tested together. The reader requires four recordings in total, hence the minimum of three earlier entries.
+**Separate readings.** The pipeline extracted features from one recording at a time. Each reading uses the current recording, its order and supplied stage, and the same earlier EEG and diary history as its partner. The second test recording cannot enter the first prediction or vice versa. Each recording supplies its own amplitude scale. The reader centers features over the allowed recordings without using other people’s time trends. These changes were tested together. The reader requires four recordings in total, hence the minimum of three earlier entries.
 
-One night can be read from different amounts of history. Across the paired and single-night tests we checked all 85 distinct combinations of recording and history by masking unavailable inputs and comparing with the single-person reader.
+The same night can appear in tests with different amounts of history. The paired and single-night tests covered 85 distinct combinations of recording and history. With unavailable inputs masked, each prediction matched the single-person reader’s output.
 
-## 4. How we scored the predictions
+## 4. How scoring works
 
 **Report assignment.** Subtract the two predictions in a fixed order and subtract the two reports’ coordinates in the same order. A positive dot product favors the true assignment. A negative value favors the swap. Absolute margins below 10⁻¹² earn half credit. The two withheld reports enter at scoring.
 
-**Content differences.** A blinded AI annotator scored each report from 0 to 3 on ten dimensions. The annotator received shuffled codes without EEG, names of participants, night numbers or lab labels. A linear map trained on reports from the other 38 people in the wider benchmark translates the two predicted coordinates into ten rating changes. We compare the predicted change with the difference in ratings scaled by their spread in the training data. Equal profiles have no direction and are omitted. A correct overall direction can contain several wrong statements.
+**Content differences.** A blinded AI annotator scored each report from 0 to 3 on ten dimensions. The annotator received shuffled codes without EEG, names of participants, night numbers or lab labels. A linear map trained on reports from the other 38 people in the wider benchmark translates the two predicted coordinates into ten rating changes. The score compares the predicted change with the observed rating differences, scaled by their spread in the training data. Equal profiles have no direction and are omitted. A correct overall direction can contain several wrong statements.
 
-The ten ratings cover outdoor, institutional and domestic settings, travel, other people, conversation, emotion, eventfulness, work or study, and food. After inspecting results, we examined a subset covering the three settings, travel, other people and food. The six-field score is exploratory. Both profiles are translations of the same coordinate prediction. Food and eating accounted for much of the agreement.
+The ten ratings cover outdoor, institutional and domestic settings, travel, other people, conversation, emotion, eventfulness, work or study, and food. The six-field analysis covers the three settings, travel, other people and food. The subset was selected after inspecting the results, so its score is exploratory. Both profiles are translations of the same coordinate prediction. Food and eating accounted for much of the agreement.
 
-**Diary size.** Five people had enough recordings to test the same 92 pairs with two, four or six calibration reports. For each size, we drew from all other reports 20 times, allowing later nights. Average accuracy rose from 56.4% to 63.3% to 66.1%. This comparison concerns the number of available reports in those five people. It does not predict the gain from recording another night.
+**Diary size.** Five people had enough recordings to test the same 92 pairs with two, four or six calibration reports. For each diary size, the test used 20 draws from all other reports, including those from later nights. Average accuracy rose from 56.4% to 63.3% to 66.1%. This comparison concerns the number of available reports in those five people. It does not predict the gain from recording another night.
 
-**Single-night direction.** We compare a reading with the report’s displacement from the mean of the known diary entries. A positive dot product means that the reading pointed in the correct general direction. Section 6 describes the separate tests that require a specific assertion.
+**Single-night direction.** This test compares the reading with the difference between the report’s coordinates and the average coordinates of the known diary entries. A positive dot product means that the reading pointed in the correct general direction. Section 6 describes the separate tests that require a specific assertion.
 
 ## 5. What happened when the EEG was reassigned?
 
@@ -126,7 +126,7 @@ For the original 47/63 result, an earlier computational audit reported exact one
 
 All 28 successful separate assignments were among the original 31 successes. Giving each of the seven sleepers equal weight yields 67.3%. The 75.7% result weights each pair equally.
 
-For the 37 pairs, we reassigned EEG within each sleeper, stage and session. A free shuffle permits every ordering. A circular shift rotates the recordings in their existing order. Both include unchanged assignments. All comparisons involving the same sleeper are scored together. Combining the seven distributions preserves the dependence between pairs that share nights.
+For the 37 pairs, both controls reassigned EEG recordings within each sleeper, stage and session. A free shuffle permits every ordering. A circular shift rotates the recordings in their existing order. Both include unchanged assignments. All comparisons involving the same sleeper are scored together. Combining the seven distributions preserves the dependence between pairs that share nights.
 
 | Control for the separate readings | Average matched | Fraction reaching 28 or more |
 |---|---:|---:|
@@ -150,7 +150,7 @@ The fractions are exact one-sided probabilities under those two reassignment rul
 
 With separate readings, the ten- and six-rating comparisons scored 20/37 and 25/37. Neither passed both sampled controls. The earlier audit considered all 210 possible six-rating subsets. Its adjusted probabilities for the 67.3% result were about .03 and .09. The bundle reproduces the observed score. The historical selection analysis is outside the bundle.
 
-**Presence or absence.** We counted a rating of 2 or 3 as clearly present. The diary predicted presence when more than half of its entries met that threshold. The EEG version adjusted the diary’s log odds using the predicted change. On 522 yes/no statements about the selected six dimensions across 87 nights, using all other diary entries, the diary alone scored 74.7% and the diary with EEG scored 64.6%. EEG corrected 21 statements and changed 74 correct ones to errors. With earlier entries only, accuracy went from 73.0% to 67.0% on 330 statements. Version 0.1.1 calculates the EEG scale using only the allowed calibration set.
+**Presence or absence.** A rating of 2 or 3 counted as clearly present. The diary predicted presence when more than half of its entries met that threshold. The EEG version adjusted the diary’s log odds using the predicted change. On 522 yes/no statements about the selected six dimensions across 87 nights, using all other diary entries, the diary alone scored 74.7% and the diary with EEG scored 64.6%. EEG corrected 21 statements and changed 74 correct ones to errors. With earlier entries only, accuracy went from 73.0% to 67.0% on 330 statements. Version 0.1.1 calculates the EEG scale using only the allowed calibration set.
 
 **One choice per night.** The experimental reconstruction reader kept the timing of each recording. It compared six- and twelve-second intervals of EEG band power and neural decoder features with intervals from earlier recordings. It used these similarities to adjust the diary’s ranking of five possible details. This experiment ran separately from the 540 combinations in the assignment model. A rating of at least two counted as support. Both the diary and the EEG-assisted reader scored 26/61. Always choosing outdoors scored 27/61. Of 22 diary errors with a supported alternative, 14 could not be fixed by changing the weight on that reader’s EEG scores, even with hindsight. The [reconstruction report](reconstruction/README.md) explains this bound and the separate simulations.
 

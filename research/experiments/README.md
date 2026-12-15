@@ -4,7 +4,7 @@ Run `python run.py --experiments` from the directory containing `run.py`. The re
 
 ## How much EEG was available?
 
-We changed the interval before awakening, recalculated each sleeper’s typical channel amplitude and ran the five decoders again. The supplied matrices contain the resulting features. The script uses the original reader to calculate each score. “Earlier” restricts the diary to entries before both nights. The EEG processing still uses the sleeper’s full series.
+The experiment varied how much EEG to include before awakening. For each interval, the pipeline recalculated each sleeper’s typical channel amplitude and ran all five decoders again. The supplied matrices contain the resulting features. The script uses the original reader to calculate each score. “Earlier” restricts the diary to entries before both nights. The EEG processing still uses the sleeper’s full series.
 
 | Interval | All other reports, 140 pairs | Earlier reports, 63 pairs |
 |---|---:|---:|
@@ -17,7 +17,7 @@ The longer interval did best here. The first half also outscored the last half w
 
 **Why 100.5 here and 99.5 in the main benchmark?** The duration and filter experiments used a fresh feature extraction, labeled `AS-IS` in the output. Their unrestricted reference differs by one pair credit from the archived feature bank when later reports are allowed. Both give 47/63 with earlier reports. All comparisons below use a reference from the same extraction and the same eligible recordings. The experiment reruns scoring, not the historical extraction or its 300 shuffles.
 
-## What changed when we filtered the signals?
+## How did filtering the signals affect accuracy?
 
 | Input across 87 recordings | All other reports | Earlier reports |
 |---|---:|---:|
@@ -34,7 +34,7 @@ Restricting the signal to 1–25 Hz reduced the number of correct assignments in
 
 ## Which electrodes were available?
 
-We kept recordings with usable derivations of the requested kind and required at least four recordings per person. For each subset we rebuilt the centering and time correction using the retained recordings. “Posterior” below means voltage differences that include an occipital electrode. Some also include a frontal electrode.
+Each comparison required at least four recordings per person with usable signals from the specified electrode pairs. The pipeline recalculated centering and time correction using just the recordings in that subset. “Posterior” below means voltage differences that include an occipital electrode. Some also include a frontal electrode.
 
 | Same recordings for each comparison | All other reports | Earlier reports |
 |---|---:|---:|
@@ -44,7 +44,7 @@ We kept recordings with usable derivations of the requested kind and required at
 | Reference for the posterior subset, 74 recordings | 84/118 | 40/53 |
 | Posterior only | 76/118 | 28/53 |
 
-We reconstructed the scoring step for the restricted subsets. Three conditions differ slightly from the historical results. The original log recorded 69/121 and 27/54 for frontal only, 63.5/121 for frontal with filtering, and 76.5/118 for posterior only. The largest discrepancy is one pair credit. Its cause remains unresolved. The tables use the executable replay. We omit the historical significance estimates because they refer to different scores.
+Reconstructing the scoring step for the restricted subsets produced slightly different results in three conditions. The original log recorded 69/121 and 27/54 for frontal only, 63.5/121 for frontal with filtering, and 76.5/118 for posterior only. The largest discrepancy is one pair credit. Its cause remains unresolved. The tables show the scores the code reproduces today. The historical significance estimates apply to different scores and are omitted.
 
 Both channel restrictions lost matches on the earlier-report test. This could reflect lost signal, a decoder unfamiliar with the modified inputs, or both. The tests cannot establish a required electrode layout or predict a new device’s accuracy.
 

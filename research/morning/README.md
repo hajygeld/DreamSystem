@@ -2,17 +2,17 @@
 
 [One-page report](morning-replay.pdf) · [All 37 comparisons](../Explore-pairs.html) · [Case sheet](data/cases.csv) · [Exact distributions](data/exact.json) · [Study plan](DREAM-SYSTEM-75-PROTOCOL.md)
 
-Could we have made the first reading before the second night happened? In the original analysis, we used only earlier diary entries for the main comparison, but EEG from later nights helped set the scale of the signal. Here we went back to all 87 recordings and processed them one at a time.
+Could Dream System make a prediction on the first morning, before the second night’s EEG was available? The original comparison used only earlier diary entries, but EEG from later nights helped set the scale of the signal. In the follow-up analysis, Dream System processed all 87 recordings one at a time.
 
 Run `python trace_pair.py 8` and `python trace_pair.py 10` from the bundle root to compare two readings of night 7 with the same three earlier entries. The [worked example](../TECHNICAL_NOTE.md#3-model-architecture) explains the weights and the signs of both scores.
 
 ## What each prediction could use
 
-For both nights in a pair, we stopped the diary and the EEG history just before the earlier night. We then added only the recording to be read, its position in the series and its supplied sleep stage. A night can appear in several pairs with different amounts of history.
+Both predictions in a pair used the same diary and EEG history, ending just before the earlier night. For each prediction, the reader also received the night’s own recording, its position in the series and its supplied sleep stage. A night can appear in several pairs with different amounts of history.
 
-Each recording supplied its own amplitude scale. We kept the five decoders, recalculated the combined features over the permitted recordings and centered the features within that sleeper. We omitted the time trends estimated from other participants in the original benchmark. These changes were tested together.
+Each recording supplied its own amplitude scale. The pipeline kept the same five decoders, recalculated the combined features using only the permitted recordings and centered the features within that sleeper. It omitted the time trends estimated from other participants in the original benchmark. These changes were tested together.
 
-The reader needs four recordings. With just one test recording available at a time, that leaves a minimum of three earlier nights. Of the original 63 pairs, 37 met this requirement. They span 38 test nights from seven sleepers. Across the paired and single-night tests, we checked all 85 distinct combinations of night and history against the single-person reader. Masking unavailable inputs left the predictions unchanged.
+The reader needs four recordings. With just one test recording available at a time, that leaves a minimum of three earlier nights. Of the original 63 pairs, 37 met this requirement. They span 38 test nights from seven sleepers. The paired and single-night tests covered 85 distinct combinations of night and history. Masking unavailable inputs left every prediction unchanged, in agreement with the single-person reader.
 
 ## Results on the same nights
 
@@ -27,7 +27,7 @@ The last two columns refer to the separate readings. They use 199 draws per cont
 
 ## Why the exact probabilities differ
 
-We first sampled possible reassignments, then counted all of them for the report assignment test. All comparisons for a given sleeper must move together because they share nights. We permuted recordings within each session and sleep stage, either freely or by rotating the recorded sequence. Both rules allow the original ordering. We counted the scores for each sleeper and combined those distributions to obtain the total across all seven.
+The first test sampled possible reassignments. For report matching, the exact test counted every permitted reassignment. Because pairs can share nights, each reassignment applies to all comparisons for that sleeper. Within each session and sleep stage, the two controls either shuffle the recordings freely or rotate them in their recorded order. Both allow the original ordering. The exact test combines the seven sleepers’ individual score distributions to calculate the distribution of the total score.
 
 | Control | Average correct | Exact probability of 28 or more |
 |---|---:|---:|

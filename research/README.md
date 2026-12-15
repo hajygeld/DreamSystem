@@ -8,11 +8,11 @@ Dream System is a multimodal machine learning system for personalized dream deco
 
 Five fine-tuned REVE-large transformers process the EEG. M-CLIP encodes diary entries in the language the sleeper used. The reader compares a new recording with earlier ones, then uses those similarities to weight their reports. This is how the model adapts to a sleeper while keeping all five neural networks fixed.
 
-Dream System matched both reports to the right nights in **47 of 63 pairs**. The original analysis processed all of a sleeper’s recordings together, so later EEG could influence an earlier reading. We went back to the recordings and processed each night separately. With that restriction, the system matched **28 of 37 eligible pairs**. The original method matched 31 of those same 37.
+Dream System matched both reports to the right nights in **47 of 63 pairs**. The original analysis processed all of a sleeper’s recordings together, so later EEG could influence an earlier reading. A second analysis processed each recording separately. Dream System then matched **28 of 37 eligible pairs**. The original method matched 31 of those same 37.
 
 Open [Explore-pairs.html](Explore-pairs.html) in a browser to see all 28 matches and nine misses. Each comparison shows what the model predicted and how a blinded annotator rated the reports. A model can match the pair and still get details wrong. Asked to name one detail from a single dream, the experimental reader and the diary alone each made 26 supported choices in 61 attempts.
 
-The home study had 13 participants. Seven had enough earlier recordings for the separate readings. The pairs shared nights, and we developed the method on this cohort. A blind test with a different recording setup matched 19 of 42 pairs, consistent with its controls.
+The home study had 13 participants. Seven had enough earlier recordings for the separate readings. Some pairs shared nights. The same cohort served for development and evaluation. A blind test with a different recording setup matched 19 of 42 pairs, consistent with its controls.
 
 ## Follow one prediction
 
@@ -22,7 +22,7 @@ Next run `python trace_pair.py 10`. Both pairs include night 7. Its prediction s
 
 ## Reproduce the study
 
-Run these commands in the folder containing this file. The code targets Python 3.10 and later. We tested it on Python 3.13. Once NumPy is installed, the numerical checks run offline on CPU.
+Run these commands in the folder containing this file. The code targets Python 3.10 and later. The test suite passed on Python 3.13. Once NumPy is installed, the numerical checks run offline on CPU.
 
 ```sh
 python -m pip install -r requirements.txt

@@ -2,7 +2,7 @@
 
 **Dream System is a multimodal machine learning system for personalized dream decoding.** It combines five fine-tuned EEG transformers with M-CLIP, a multilingual text encoder that reads the sleeper’s earlier diary entries. The goal is to reconstruct dream content from brain activity recorded during sleep.
 
-**Can home EEG tell two dreams apart?** In a study of 13 sleepers, Dream System matched two dream reports to the right nights in **47 of 63 comparisons**. When we processed each recording separately, the system matched **28 of 37 eligible pairs**.
+**Can home EEG tell two dreams apart?** In a study of 13 sleepers, Dream System matched two dream reports to the right nights in **47 of 63 comparisons**. When the system processed each recording separately, it matched **28 of 37 eligible pairs**.
 
 [One-page overview](docs/DreamSystem.pdf) · [Model architecture](#model-architecture) · [Explore the study](#explore-the-study) · [Technical note](research/TECHNICAL_NOTE.md) · [Reproduce the results](#reproduce-the-results) · [Citation](CITATION.cff) · [Zenodo](https://doi.org/10.5281/zenodo.25223908)
 
@@ -24,7 +24,7 @@ flowchart TD
     G --> H
 ```
 
-**EEG.** We fine-tuned the upper eight transformer layers and attention query of REVE-large and added a neural projection head. The five decoders read overlapping two-second windows. Their outputs capture patterns across electrodes and over time.
+**EEG.** The five decoders read overlapping two-second windows of EEG. Each uses a fine-tuned version of REVE-large with an added neural projection head. Fine-tuning updated the top eight transformer layers and the query token used for attention pooling.
 
 **Diary.** M-CLIP encodes each report in its original language. A fixed transformation maps the text into a visual representation. Two coordinates summarize where the report falls in that space.
 
@@ -40,7 +40,7 @@ Try assigning two reports to their nights, then reveal the answer. In the pair e
 
 ## Two ways to read the same nights
 
-The [LODE study](https://doi.org/10.6084/m9.figshare.22147085.v1) provided 87 home recordings from 13 people. Dream System uses up to 118 seconds of EEG near awakening and a personal diary to predict two broad scene coordinates. We withhold both test reports until scoring. The closer of the two possible assignments wins.
+The [LODE study](https://doi.org/10.6084/m9.figshare.22147085.v1) provided 87 home recordings from 13 people. Dream System uses up to 118 seconds of EEG near awakening and a personal diary to predict two broad scene coordinates. The two test reports enter the analysis only at scoring. The closer of the two possible assignments wins.
 
 | Reading method | Sleepers | Matched pairs |
 |---|---:|---:|
@@ -48,9 +48,9 @@ The [LODE study](https://doi.org/10.6084/m9.figshare.22147085.v1) provided 87 ho
 | Original method on the 37 pairs below | 7 | 31/37 (83.8%) |
 | Each recording read separately | 7 | 28/37 (75.7%) |
 
-The original method processed each sleeper’s full EEG series together. Could we have made the first prediction before the second night happened? In the [separate readings](research/morning/README.md), each prediction used only its own recording and a shared history of at least three earlier nights. That left 37 pairs. The system retained 28 of the original 31 matches on those pairs.
+The original method processed each sleeper’s full EEG series together. Could Dream System make the first prediction before the second night? In the [separate readings](research/morning/README.md), each prediction used only its own recording and a shared history of at least three earlier nights. That left 37 pairs. The system retained 28 of the original 31 matches on those pairs.
 
-We then reassigned EEG recordings within each sleeper, stage and session. Free shuffles averaged 48.8% correct (exact *p* = .0023). Order shifts averaged 55.7% (*p* = .0167). Pairs share nights, and the tests hold the chosen method fixed. We developed both methods in this cohort. A blind test with different equipment matched 19 of 42 pairs, consistent with its controls.
+Two controls reassigned EEG recordings within each sleeper, stage and session. Free shuffles averaged 48.8% correct (exact *p* = .0023). Order shifts averaged 55.7% (*p* = .0167). Pairs share nights, and the tests hold the chosen method fixed. Both methods were developed on this cohort. A blind test with different equipment matched 19 of 42 pairs, consistent with its controls.
 
 ## How much of a dream can it describe?
 
@@ -78,7 +78,7 @@ python -m pytest -q release/tests tests
 
 The [additional experiments](research/experiments/README.md) cover recording length, filtering, electrode choice and the results from other studies. The [recording guide](research/RECORDINGS.md) lists the original files and five decoder checkpoints needed to start from EEG waveforms. Download `DreamSystem-decoders-0.1.1.zip` (7.9 GB) from [Zenodo](https://doi.org/10.5281/zenodo.25223908) to work with raw EEG. The repository contains derived numerical inputs, including public study identifiers. See the [data card](research/DATA_CARD.md) for provenance and privacy.
 
-The [research ZIP](docs/DreamSystem.zip) contains the same files as `research/`. Verify it with the [SHA-256 checksum](docs/DreamSystem.zip.sha256). Inside that folder, `release/` preserves the original benchmark and its historical documentation. The [technical note](research/TECHNICAL_NOTE.md) covers the complete study.
+The [research ZIP](docs/DreamSystem.zip) is the original Zenodo release. Verify it with the [SHA-256 checksum](docs/DreamSystem.zip.sha256). The guides in `research/` include later wording edits. The original benchmark and its documentation remain in `research/release/`. The [technical note](research/TECHNICAL_NOTE.md) covers the complete study.
 
 ## Author and reuse
 

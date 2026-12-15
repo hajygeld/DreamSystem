@@ -180,7 +180,7 @@
         <dt>Withheld report difference</dt><dd>${coordinates(r.reportDelta)}</dd>
         <dt>Dot product</dt><dd>${margin > 0 ? "+" : ""}${margin.toPrecision(5)}</dd>
       </dl>
-      <p>We subtract night ${b} from night ${a}. The two withheld reports enter only at scoring. The ${margin > 0 ? "positive dot product favors the correct pairing" : "negative dot product favors the swapped pairing"}. The display rounds the numbers after scoring.</p>
+      <p>Both differences use night ${a} minus night ${b}. The two withheld reports enter only at scoring. The ${margin > 0 ? "positive dot product favors the correct pairing" : "negative dot product favors the swapped pairing"}. The display rounds the numbers after scoring.</p>
       <a class="link" href="Methods.html#architecture">Read the model architecture ${icon("arrow")}</a>
       <code>python trace_pair.py ${r.id} --method ${key}</code>
     </details>`;
@@ -336,7 +336,7 @@
       "Read the EEG",
       "Sleep EEG",
       "Five decoders",
-      "We fine-tuned five versions of the REVE-large transformer to read two seconds of brain activity at a time. The system combines their outputs into 15 representations of each night. Some describe the whole recording. Others preserve how the signal changed over time.",
+      "Five fine-tuned versions of the REVE-large transformer read two seconds of brain activity at a time. The system combines their outputs into 15 representations of each night. Some describe the whole recording. Others preserve how the signal changed over time.",
       "pulse", "layers", "→",
     ],
     [
@@ -350,14 +350,14 @@
       "Personalize the reading",
       "EEG weights",
       "Earlier reports",
-      "For each of the 15 representations, the reader compares nights four ways and applies nine weighting rules. It averages all 540 combinations. The resulting weights tell us how to combine this sleeper’s earlier reports. The neural networks stay fixed.",
+      "For each of the 15 representations, the reader compares nights four ways and applies nine weighting rules. It averages all 540 combinations. The resulting weights determine how much each earlier report contributes to the prediction. The neural networks stay fixed.",
       "pulse", "book", "×",
     ],
     [
       "Reveal both reports",
       "Direct",
       "Swapped",
-      "Only after both predictions are fixed do we compare them with the two possible report assignments. With each recording processed separately, Dream System matched 28 of 37 pairs. You can inspect the weights behind each match and miss.",
+      "Once both predictions are fixed, the scoring step compares the two possible ways to pair reports with nights. With each recording processed separately, Dream System matched 28 of 37 pairs. You can inspect the weights behind each match and miss.",
       "check", "shuffle", "or",
     ],
   ];
