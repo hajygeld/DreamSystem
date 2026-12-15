@@ -20,7 +20,9 @@ The first version averaged over each earlier recording. The revision kept the ti
 
 Only earlier reports were available to the reader. Later EEG could enter the initial scaling of decoder features. The [separate morning analysis](../morning/README.md) used a different procedure.
 
-With 99 draws of each kind, the one-sided probabilities for the revised home score were .82 after shuffling EEG recordings, .65 after rotating them and .64 after scrambling the timelines.
+The reader treats scores within 10⁻¹⁰ of the maximum as tied. It chooses the first tied field in the order listed above. The diary, EEG reader and controls all use that rule. Of 99 draws per control, 82 shuffles, 64 rotations and 63 scrambled timelines reached at least 26 supported choices. Including the observed result gives one-sided probabilities of .83, .65 and .64.
+
+The original Zenodo code compared floating-point scores directly. Different numerical libraries could rank nearly identical scores differently. In the ninth shuffle, the tie rule changes the archived count from 25 to 26 and the shuffle probability from .82 to .83. The observed score stays at 26/61.
 
 ## Would giving EEG more weight help?
 

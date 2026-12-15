@@ -6,7 +6,7 @@ Dream System is a multimodal machine learning system for personalized dream deco
 
 Given two morning reports and two EEG recordings from the same sleeper, can Dream System assign both reports to the correct nights? With a diary of earlier dreams, the system matched **47 of 63 pairs** from 13 people. Did the system need the second recording to interpret the first? When it read each recording separately, it matched **28 of 37 eligible pairs** from seven of the same people.
 
-On those same 37 pairs the original method matched 31. Processing the recordings separately cost three matches. Both analyses use one development cohort. A separate blind test on different recordings matched 19 of 42 pairs, consistent with its controls.
+On those same 37 pairs the original method matched 31. Both analyses use one development cohort. A blind test on SCAN with different equipment matched 19 of 42 pairs (45.2%), a chance-level result. The home finding did not replicate there.
 
 Can the system name a detail from one dream before seeing the report? When asked to choose one of five possible details, the diary alone and the diary with EEG each scored 26 out of 61. EEG corrected one answer and turned one correct answer into an error.
 
@@ -28,9 +28,22 @@ Dream System uses EEG to decide how much weight to give each earlier night. The 
 
 All five decoders start from IMT Atlantique’s pretrained **REVE-large** EEG transformer. Fine-tuning updated the top eight transformer layers and the query token used for attention pooling in each decoder. The encoder combines an attention-weighted average with a simple average across electrodes and time patches. Concatenating them gives 2,432 numbers per two-second window. A projection head combines a linear layer with a small neural network and normalizes the result to a 768-dimensional vector.
 
-Training used picture viewing, mental imagery and cued sleep tasks with image embeddings as targets. Four checkpoints used different random seeds for the same training procedure. A fifth used a different amplitude scaling procedure. The [decoder inventory](release/DECODERS.md) gives their training history and hashes. The [encoder and projection head](release/dreamsystem/pipeline/_decoder.py) show which parameters could change.
+Four checkpoints used different random seeds for the same training procedure. A fifth used a different amplitude scaling procedure. The [decoder inventory](release/DECODERS.md) gives their training history and hashes. The [encoder and projection head](release/dreamsystem/pipeline/_decoder.py) show which parameters could change.
+
+The five runs started from REVE-large after adaptation on UFRN sleep recordings and further training on cued sleep, perception and imagery. The table lists the final fine-tuning sources identified from the training configuration, logs and saved results. It covers the project's training stages. The full inventory of upstream REVE pretraining data is outside this study.
+
+| Task | Sources |
+|---|---|
+| Picture viewing | THINGS-EEG2, Xie, Stecher |
+| Imagery | Xie, Stecher, Gao, Wilson, Rybar |
+| Paired perception and imagery | PerceiveImagine |
+| Awake images and sounds, cued N2/N3 and REM sleep | Sleep Interpreter |
+| Dream and sleep-onset reports | LODE, Lacaux, Zhang, UFRN, Kumral, TWC-USA |
+| Waking thoughts | Bruno and hypnosis report datasets (training labels `thought_bruno` and `thought_hypnosis`) |
 
 Dream and waking-thought reports also appeared during training. Their loss updated a separate low-rank adapter. Joint gradient clipping allowed an indirect effect on the size of updates to the shared network. Dream System reads the home recordings with the adapter off and all five sets of neural weights fixed.
+
+The report adapter's training pool included 48 of the 87 LODE recordings from seven of the 13 sleepers. The report task ran with gradients disabled in the shared network. Checkpoint selection excluded report scores. The [overlap analysis](morning/README.md) separates results for those seven sleepers from the other six. Both target reports were withheld from each personal prediction. Some recordings had already been available to the adapter during fine-tuning.
 
 The [recording pipeline](release/dreamsystem/pipeline/recording.py) filters the signal, checks for artifacts and estimates the start of arousal. The study supplies sleep stage. The decoders process overlapping two-second windows spaced one second apart. The [feature extraction code](release/dreamsystem/pipeline/extract.py) retains both the projected outputs and intermediate features from the first decoder.
 
@@ -103,11 +116,13 @@ The same night can appear in tests with different amounts of history. The paired
 
 ## 4. How scoring works
 
-**Report assignment.** Subtract the two predictions in a fixed order and subtract the two reports’ coordinates in the same order. A positive dot product favors the true assignment. A negative value favors the swap. Absolute margins below 10⁻¹² earn half credit. The two withheld reports enter at scoring.
+**Report assignment.** Subtract the two predictions in a fixed order and subtract the two reports’ coordinates in the same order. A positive dot product favors the true assignment. A negative value favors the swap. Absolute margins below 10⁻¹² earn half credit. During each evaluation the two withheld reports enter at scoring. Removing the ten content ratings and their mapping preserved every original and separate assignment. The [regression test](tests/test_bundle.py) repeats this check.
 
 **Content differences.** A blinded AI annotator scored each report from 0 to 3 on ten dimensions. The annotator received shuffled codes without EEG, names of participants, night numbers or lab labels. A linear map trained on reports from the other 38 people in the wider benchmark translates the two predicted coordinates into ten rating changes. The score compares the predicted change with the observed rating differences, scaled by their spread in the training data. Equal profiles have no direction and are omitted. A correct overall direction can contain several wrong statements.
 
 The ten ratings cover outdoor, institutional and domestic settings, travel, other people, conversation, emotion, eventfulness, work or study, and food. The six-field analysis covers the three settings, travel, other people and food. The subset was selected after inspecting the results, so its score is exploratory. Both profiles are translations of the same coordinate prediction. Food and eating accounted for much of the agreement.
+
+The archived annotations do not record the annotator’s model name or version. A second AI rating pass on 22 reports agreed within one point on 100% of ratings and agreed on presence (score ≥ 2) in 95% of cases. This measures consistency between rating passes. The study included no human rating comparison.
 
 **Diary size.** Five people had enough recordings to test the same 92 pairs with two, four or six calibration reports. For each diary size, the test used 20 draws from all other reports, including those from later nights. Average accuracy rose from 56.4% to 63.3% to 66.1%. This comparison concerns the number of available reports in those five people. It does not predict the gain from recording another night.
 
@@ -135,6 +150,8 @@ For the 37 pairs, both controls reassigned EEG recordings within each sleeper, s
 
 The fractions are exact one-sided probabilities under those two reassignment rules. They condition on a method selected during development. The project explored 121 ensembles in this cohort. These probabilities do not account for that search or establish performance in a new population.
 
+The [historical selection checks](release/TECHNICAL_NOTE.md) used different comparisons. For the original 47/63 result with earlier reports, comparing the selected score with the best of 24 ensembles plus a reference in each reassignment gave *p* = .010 for shuffles and .015 for shifts. Using the best of 4,005 individual configurations instead gave .115 and .31. The 121-ensemble comparison used all other reports, including later nights, and gave .010 and .065. None of these calculations adjusts the 28/37 replay for model selection.
+
 `python run.py` recomputes the observed readings and combines the supplied participant histograms. `python run.py --exact` rebuilds the histograms. `--sampled` separately runs 199 draws of each kind. The original benchmark’s `release/reproduce.py` uses its own draws. Its results can differ from the earlier audit probabilities in the archived note. The archived reviews were AI-assisted computational checks. The work has yet to undergo peer review.
 
 ## 6. How much content was recovered?
@@ -161,7 +178,7 @@ With separate readings, the ten- and six-rating comparisons scored 20/37 and 25/
 | Did a longer interval help? | The last 30, 59 and 118 seconds scored 59.3%, 61.8% and 71.8% using all other reports. | Recompute the assignments from the alternative LODE features. |
 | Did the recording setup matter? | Restricting the input to frontal derivations and 1–25 Hz gave 25.5/54 with earlier reports. The matched unrestricted input scored 40/54. | Recompute both on the same 80 recordings. |
 | Did the method work for another sleeper? | In one person with 72 full-cap nights, it matched 747/1,246 pairs using earlier reports. A simple amplitude measure scored about 57%. | Sum stage totals and check the stored control distributions. |
-| What happened in the blind test? | In SCAN, 10 of 18 participants qualified. Using all other reports, the model matched 19/42 pairs. | Check the reported fraction. The records and transcripts are excluded. |
+| What happened in the blind test? | In SCAN, 10 of 18 participants qualified. Using all other reports, the model matched 19/42 pairs (45.2%), at chance. | Check the reported fraction. The records and transcripts are excluded. |
 | Can EEG rank dream richness without a personal diary? | A separate model ranked 295/482 pairs by complexity or report length across four labs. It ranked 159/255 by element count across three labs. | Recompute pooled rates and exact conditional probabilities from aggregate counts. |
 
 Run `python run.py --experiments`. The [experiment report](experiments/README.md) identifies the inputs, which numbers changed in the replay, and which results are available only in aggregate. The recording comparisons show how this reader behaved when inputs changed. They cannot determine the minimum hardware needed. The richness experiment asks which report contains more material. Identifying its subject is a separate problem.

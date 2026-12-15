@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import csv
 import json
 import sys
 import tempfile
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -15,18 +17,42 @@ sys.path[:0] = [str(ROOT), str(ROOT / "release")]
 
 from dreamsystem import load
 from morning import DATA
-from morning.analysis import read, tasks
+from morning.analysis import collect, predict, read, reference, tasks
 from morning.controls import combine
 from morning.gallery import describe
+from morning.overlap import summarize_overlap
 from morning.reader import direct, filters
 from morning.replay import load_features, masked_read, verify_histograms
 from reconstruction.diagnostic import reachable
-from reconstruction.events import home, mass, simulation
+from reconstruction.events import Cases, check_home, home, inputs, mass, pick, simulation
 from run import verify
 
 
 def test_checksum_manifest():
     verify(ROOT)
+
+
+def test_adapter_overlap_accounts_for_all_pair_comparisons():
+    with (DATA / "cases.csv").open(encoding="utf-8", newline="") as stream:
+        entries = [
+            (
+                int(row["participant"]),
+                bool(int(row["covered"])),
+                (float(row["original_hit"]), float(row["independent_hit"] or 0)),
+            )
+            for row in csv.DictReader(stream)
+            if row["endpoint"] == "pairs"
+        ]
+    rows = json.loads((DATA / "exact.json").read_text(encoding="utf-8"))["participants"]
+    result = summarize_overlap(load(), entries, rows)
+    assert result["Outside"]["original"] == (14, 20, 6)
+    assert result["Outside"]["separate"] == (9, 10, 3)
+    assert result["Inside"]["original"] == (33, 43, 7)
+    assert result["Inside"]["separate"] == (19, 27, 4)
+    for label, expected in (("Outside", (0.016214, 0.024444)), ("Inside", (0.030856, 0.129667))):
+        assert (result[label]["shuffle"], result[label]["shift"]) == pytest.approx(
+            expected, abs=5e-7
+        )
 
 
 def test_gallery_shows_every_pair_and_marks_equal_ratings():
@@ -82,6 +108,24 @@ def test_query_answer_and_other_recording_are_unavailable():
             read(ds, bank, heads, np.arange(len(bank))[None], q, h + (q,), f)
 
 
+def test_every_report_assignment_survives_removal_of_annotations():
+    ds = load()
+    bank, heads = load_features(ds)
+    blank = replace(
+        ds,
+        ratings=np.zeros_like(ds.ratings),
+        rating_sd=np.ones_like(ds.rating_sd),
+        text_map=np.zeros_like(ds.text_map),
+    )
+    pairs, nights = tasks(blank)
+    original = reference(blank, pairs, nights)
+    readings, _ = predict(blank, bank, heads, np.arange(len(bank))[None], pairs, nights)
+    _, sheet = collect(blank, original, readings, pairs, nights)
+    with (DATA / "cases.csv").open(encoding="utf-8", newline="") as stream:
+        expected = [row for row in csv.reader(stream) if row[0] == "pairs"]
+    assert [list(map(str, row)) for row in sheet if row[0] == "pairs"] == expected
+
+
 def test_exact_counts_share_nights():
     dist = combine([[1, 0, 0, 0, 1], [1, 0, 1]], 4)
     assert dist["assignments"] == 4
@@ -108,7 +152,40 @@ def test_home_only_details_and_assignments():
     assert r["observed"] == 26 and r["fixed_outdoors"] == 27
     assert r["diagnostic"]["inaccessible"] == 14
     assert r["diagnostic"]["opportunities"] == 22
-    assert r["controls"] == [0.82, 0.65, 0.64]
+    assert r["control_counts"] == [82, 64, 63]
+    np.testing.assert_allclose(r["controls"], [0.83, 0.65, 0.64], rtol=0, atol=1e-12)
+    with pytest.raises(ValueError, match="control_counts"):
+        check_home({**r, "control_counts": [81, 64, 63]}, r)
+
+
+def test_detail_ties_use_the_same_field_order_on_every_draw():
+    rows = np.array(
+        [
+            [0.5, np.nextafter(0.5, 1), 0, 0, 0, 0],
+            [0, 0, 0.5, 0, 2, 0.5 + 5e-11],
+            [0, 0, 0.5, 0, 2, 0.5 + 2e-10],
+        ]
+    )
+    np.testing.assert_array_equal(pick(rows), [0, 2, 5])
+    np.testing.assert_array_equal(pick(np.stack([rows, rows])), [[0, 2, 5]] * 2)
+    rows[0, 0] = np.nan
+    with pytest.raises(ValueError, match="Nonfinite"):
+        pick(rows)
+
+
+def test_detail_prior_ignores_unavailable_reports():
+    ratings = np.full((5, 6), np.nan)
+    ratings[0] = 0
+    ratings[1] = 3
+    cases = Cases(
+        owner=np.array([0, 0, 0, 0, 1]),
+        order=np.array([1, 2, 3, 4, 1]),
+        stage=np.repeat("N2", 5),
+        ratings=ratings,
+        q=np.array([2]),
+    )
+    _, prior = inputs(cases)
+    np.testing.assert_array_equal(prior, np.zeros((1, 6)))
 
 
 def test_time_gap_blocks_an_event():

@@ -40,7 +40,7 @@ Try assigning two reports to their nights, then reveal the answer. In the pair e
 
 ## Two ways to read the same nights
 
-The [LODE study](https://doi.org/10.6084/m9.figshare.22147085.v1) provided 87 home recordings from 13 people. Dream System uses up to 118 seconds of EEG near awakening and a personal diary to predict two broad scene coordinates. The two test reports enter the analysis only at scoring. The closer of the two possible assignments wins.
+The [LODE study](https://doi.org/10.6084/m9.figshare.22147085.v1) provided 87 home recordings from 13 people. Dream System uses up to 118 seconds of EEG near awakening and a personal diary to predict two broad scene coordinates. The personal reader withholds both test reports until scoring. The closer of the two possible assignments wins.
 
 | Reading method | Sleepers | Matched pairs |
 |---|---:|---:|
@@ -50,13 +50,21 @@ The [LODE study](https://doi.org/10.6084/m9.figshare.22147085.v1) provided 87 ho
 
 The original method processed each sleeper’s full EEG series together. Could Dream System make the first prediction before the second night? In the [separate readings](research/morning/README.md), each prediction used only its own recording and a shared history of at least three earlier nights. That left 37 pairs. The system retained 28 of the original 31 matches on those pairs.
 
-Two controls reassigned EEG recordings within each sleeper, stage and session. Free shuffles averaged 48.8% correct (exact *p* = .0023). Order shifts averaged 55.7% (*p* = .0167). Pairs share nights, and the tests hold the chosen method fixed. Both methods were developed on this cohort. A blind test with different equipment matched 19 of 42 pairs, consistent with its controls.
+For the 37 pairs read separately, free shuffles of EEG within each sleeper, stage and session averaged 48.8% correct (exact *p* = .0023). Order shifts averaged 55.7% (*p* = .0167). Pairs share nights. These probabilities hold the method fixed and exclude the search over 121 ensembles in this development cohort. The [technical note](research/TECHNICAL_NOTE.md) details the selection checks for the original benchmark.
+
+**Did it work outside the home study?** A blind test on SCAN with different equipment matched 19 of 42 pairs (45.2%), a chance-level result. In a separate LODE comparison, restricting the input to frontal channels and 1–25 Hz reduced the score from 40/54 to 25.5/54. The [recording comparisons](research/experiments/README.md) show how the results vary with the input.
+
+**Did the decoders encounter these sleepers during training?** A report adapter had access to recordings from seven of the 13 sleepers. Dream System switched it off for the home study. Among the other six sleepers, the original reader matched 14/20 pairs. Three of them qualified for separate readings, with 9/10 matches. This [retrospective check](research/morning/README.md) uses people who also contributed to method development.
 
 ## How much of a dream can it describe?
 
 A linear map fitted on other people’s reports translates the two scene coordinates into predicted changes across ten broad dimensions, including setting, travel and food. When the diary included later nights, those changes agreed in direction with blinded AI ratings in **62% of comparisons**. The figure rose to **67%** for six dimensions selected after seeing the results. Food and eating accounted for much of the agreement.
 
-A separate experimental reader searched for recurring patterns in six- and twelve-second EEG intervals. Its task was to name one detail from a single dream. In [61 attempts](research/reconstruction/README.md), the experimental EEG reader and the diary alone each made 26 supported choices. The interactive study shows all 61, including the four nights when EEG changed the answer.
+With separate readings and earlier reports only, the corresponding scores were 20/37 and 25/37. Neither passed both controls. The [assignment test](research/tests/test_bundle.py) reproduced every report match after removing the ratings and the mapping to them.
+
+Across 522 yes/no statements about six features of 87 dreams, using all other diary entries, the diary alone scored 74.7% and the diary with EEG scored 64.6%. EEG corrected 21 answers and introduced 74 errors.
+
+A separate experimental reader searched for recurring patterns in six- and twelve-second EEG intervals. Its task was to name one detail from a single dream. In [61 attempts](research/reconstruction/README.md), the experimental EEG reader and the diary alone each made 26 supported choices. Always choosing outdoors scored 27/61. The interactive study shows all 61, including the four nights when EEG changed the answer.
 
 ## Reproduce the results
 
@@ -78,12 +86,16 @@ python -m pytest -q release/tests tests
 
 The [additional experiments](research/experiments/README.md) cover recording length, filtering, electrode choice and the results from other studies. The [recording guide](research/RECORDINGS.md) lists the original files and five decoder checkpoints needed to start from EEG waveforms. Download `DreamSystem-decoders-0.1.1.zip` (7.9 GB) from [Zenodo](https://doi.org/10.5281/zenodo.25223908) to work with raw EEG. The repository contains derived numerical inputs, including public study identifiers. See the [data card](research/DATA_CARD.md) for provenance and privacy.
 
-The [research ZIP](docs/DreamSystem.zip) is the original Zenodo release. Verify it with the [SHA-256 checksum](docs/DreamSystem.zip.sha256). The guides in `research/` include later wording edits. The original benchmark and its documentation remain in `research/release/`. The [technical note](research/TECHNICAL_NOTE.md) covers the complete study.
+The [research ZIP](docs/DreamSystem.zip) contains the current `research/` directory. Verify the [SHA-256 checksum](docs/DreamSystem.zip.sha256) before extracting it. The [Zenodo deposit](https://doi.org/10.5281/zenodo.25223908) preserves the original 0.1.1 release. This maintenance copy adds the training overlap check and stabilizes numerical ties in the single-detail test. Its shuffle probability changed from .82 to .83. All observed scores stayed the same.
 
 ## Author and reuse
 
-Hajymyrat (Ata) Geldimuradov · Dream System 0.1.1
+Hajymyrat (Ata) Geldimuradov · Dream System 0.1.1, GitHub maintenance copy
 
-See the [software agreement](LICENSE.md) for citation, attribution and reuse conditions. The [decoder terms](research/REVE-LICENSE.md) and original data licenses apply separately. [Citation metadata](CITATION.cff) is included.
+Hajymyrat (Ata) Geldimuradov offers the Dream System code and accompanying documentation under the [MIT License](LICENSE.md). This includes his code and documentation in the archived 0.1.1 release. You can use them under MIT even where the original files show the earlier agreement. Keep the copyright and permission notices with copies or substantial portions of the software.
 
-For replication, collaboration or equipment loans, [contact the author](LICENSE.md#9-contact).
+If Dream System contributes to your research, please [cite the version you used](CITATION.cff). Citation is optional.
+
+The [REVE Responsible Use License](research/REVE-LICENSE.md) applies separately to the decoder weights and model configuration. The [source datasets](research/DATA_CARD.md) retain their own licenses, including CC BY 4.0 attribution requirements.
+
+For replication, collaboration or equipment loans, [contact the author](mailto:hajygeld@gmail.com).

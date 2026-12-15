@@ -2,7 +2,7 @@
 
 import numpy as np
 
-TOL = 1e-10
+from . import TOL, winner
 
 
 def reachable(prior, delta):
@@ -36,9 +36,6 @@ def compare(values, actual):
 
 
 def analyze(prior, runs, truth, previous, use):
-    def winner(x):
-        return (x >= x.max(-1, keepdims=True) - TOL).argmax(-1)
-
     rows = np.arange(len(truth))
     diary = truth[rows, winner(prior)]
     guessed = winner(runs[0])

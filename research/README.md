@@ -1,6 +1,6 @@
 # Dream System
 
-Hajymyrat (Ata) Geldimuradov · Version 0.1.1
+Hajymyrat (Ata) Geldimuradov · Version 0.1.1, GitHub maintenance copy
 
 [Study overview](DreamSystem.pdf) · [Inspect the 37 pairs](Explore-pairs.html) · [Model architecture](TECHNICAL_NOTE.md#3-model-architecture) · [Technical note](TECHNICAL_NOTE.md) · [Data sources](DATA_CARD.md)
 
@@ -12,7 +12,9 @@ Dream System matched both reports to the right nights in **47 of 63 pairs**. The
 
 Open [Explore-pairs.html](Explore-pairs.html) in a browser to see all 28 matches and nine misses. Each comparison shows what the model predicted and how a blinded annotator rated the reports. A model can match the pair and still get details wrong. Asked to name one detail from a single dream, the experimental reader and the diary alone each made 26 supported choices in 61 attempts.
 
-The home study had 13 participants. Seven had enough earlier recordings for the separate readings. Some pairs shared nights. The same cohort served for development and evaluation. A blind test with a different recording setup matched 19 of 42 pairs, consistent with its controls.
+The home study had 13 participants. Seven had enough earlier recordings for the separate readings. Some pairs shared nights. The same cohort served for development and evaluation. A blind test with different equipment on SCAN matched 19 of 42 pairs (45.2%), at chance.
+
+This maintenance copy adds a [training overlap check](morning/README.md) and resolves numerical ties consistently in the [single-detail experiment](reconstruction/README.md). The observed results stayed the same. One of 99 shuffled controls changed the single-detail probability from .82 to .83. The [Zenodo record](https://doi.org/10.5281/zenodo.25223908) preserves the original files.
 
 ## Follow one prediction
 
@@ -56,6 +58,10 @@ The `release/` directory preserves the original 0.1.1 benchmark, including the d
 
 Geldimuradov, H. (2026). *Dream System: reading broad differences between dreams from home EEG* (Version 0.1.1) [Software]. Zenodo. [10.5281/zenodo.25223908](https://doi.org/10.5281/zenodo.25223908)
 
-Use [CITATION.cff](CITATION.cff) to cite the version you used. See the [software agreement](LICENSE.md) for citation, credit and redistribution requirements and the [decoder license](REVE-LICENSE.md) for restrictions on the models. The original data licenses apply separately.
+Hajymyrat (Ata) Geldimuradov offers the Dream System code and accompanying documentation under the [MIT License](LICENSE.md). This includes his code and documentation in the archived 0.1.1 release. You can use them under MIT even where the original files show the earlier agreement. Keep the copyright and permission notices with copies or substantial portions of the software.
 
-For replication, collaboration or equipment loans, contact [Hajymyrat Geldimuradov](LICENSE.md#9-contact). A particularly useful independent test would follow several sleepers over repeated nights at home, with a report collected on waking.
+If Dream System contributes to your research, please [cite the version you used](CITATION.cff). Citation is optional.
+
+The [REVE Responsible Use License](REVE-LICENSE.md) applies separately to the decoder weights and model configuration. The [source datasets](DATA_CARD.md) retain their own licenses, including CC BY 4.0 attribution requirements.
+
+For replication, collaboration or equipment loans, contact [Hajymyrat Geldimuradov](mailto:hajygeld@gmail.com). A particularly useful independent test would follow several sleepers over repeated nights at home, with a report collected on waking.

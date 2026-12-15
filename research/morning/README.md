@@ -36,6 +36,21 @@ The first test sampled possible reassignments. For report matching, the exact te
 
 The seven sleepers scored 7/8, 4/4, 0/1, 4/4, 7/9, 1/2 and 5/9. Giving each person equal weight yields 67.3%. Counting each pair equally yields 75.7%. Leaving out one person at a time gives 72.4% to 82.1% by pair. The controls hold the chosen model fixed. They do not account for the earlier search over models in this cohort.
 
+## Who was in the report adapter's training pool?
+
+The adapter learned from reports during fine-tuning. It was switched off when scoring the home study. A retrospective check grouped sleepers by whether any of their recordings belonged to the adapter's training pool. Everyone still contributed to development of the personal reader.
+
+| Adapter training pool | Original method | Separate readings | Shuffle *p* | Order shift *p* |
+|---|---:|---:|---:|---:|
+| Outside | 14/20 (6 people) | 9/10 (3 people) | .0162 | .0244 |
+| Inside | 33/43 (7 people) | 19/27 (4 people) | .0309 | .1297 |
+
+For the ten outside pairs, the three sleepers contributed 4/4, 4/4 and 1/2. These overlapping comparisons give a useful check on exposure to the report task. Three sleepers provide too little evidence to estimate performance in new people. The last two columns apply only to the separate readings. They hold the reader and groups fixed and include no adjustment for exploring this split.
+
+**How the split was recovered.** The original loader pooled eligible Lacaux, LODE and Zhang reports. It sorted the identifiers of sleepers with eligible sleep reports by study and participant, held out every third identifier starting with the first, then assigned the first 15% of the total (rounded) from the remaining list to validation. People with only wake reports entered training. The reconstructed list matched all 458 cached report entries in order and the logged counts of 78 training, 11 validation and 24 held-out participants. Training eligibility does not show how often a recording was sampled.
+
+Among the 87 benchmark recordings, 48 belonged to the training pool, 33 to held-out sleepers and six were absent from this report source. The [split table](data/adapter_split.csv) records counts by the same zero-based indices as the [case sheet](data/cases.csv). The [calculation](overlap.py) partitions the recomputed comparisons and combines each group's exact sleeper histograms. The public bundle includes the split and supports checking the scores. Rebuilding the original training pool requires the source reports and training metadata.
+
 ## Reproduction
 
 From the bundle root, `python run.py` checks the readings and combines the stored distributions. Use `python run.py --sampled --exact` to repeat the sampled comparisons and regenerate the exact distributions. The [recording guide](../RECORDINGS.md) explains the optional rebuild from EDF files.

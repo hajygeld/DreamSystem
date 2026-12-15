@@ -83,8 +83,13 @@
   "home": {
     "observed": 26,
     "fixed_outdoors": 27,
+    "control_counts": [
+      82,
+      64,
+      63
+    ],
     "controls": [
-      0.82,
+      0.83,
       0.65,
       0.64
     ],

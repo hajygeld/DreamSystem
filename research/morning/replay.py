@@ -14,6 +14,7 @@ from . import DATA, ROOT
 from .analysis import assignments, collect, predict, read, reference, summarize, tasks
 from .controls import combine, recount
 from .gallery import render
+from .overlap import summarize_overlap
 from .reader import filters
 
 
@@ -164,3 +165,11 @@ def run(*, sampled=False, exact=False, raw=None):
         )
     verify_histograms(ds, eligible, credits, records, expected)
     print("The 37 covered pairs come from seven development participants. The two scores overlap.")
+    print("\nReport adapter training pool (retrospective, same development cohort)")
+    for label, result in summarize_overlap(ds, groups["pairs"], records).items():
+        a, b, n = result["original"]
+        c, d, m = result["separate"]
+        print(f"  {label}: original {a:g}/{b} ({n} sleepers), separate {c:g}/{d} ({m} sleepers)")
+        print(
+            f"    Separate readings: shuffle p={result['shuffle']:.5f}, shift p={result['shift']:.5f}"
+        )

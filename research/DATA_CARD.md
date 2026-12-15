@@ -10,6 +10,7 @@ The home study covers **87 recordings from 13 people**. The same recordings appe
 | [Pipeline assets](release/data/pipeline_assets.npz) | Fixed projections and calibration information for the optional recording pipeline. |
 | [Separate readings](morning/data/bank.npz) | Features computed from each recording in isolation, including outputs used to recompute the combined prediction for each allowed history. |
 | [Case sheet](morning/data/cases.csv) | Original and separate scores for each comparison and each single night. Row indices start at zero. A second index of −1 denotes a single night. |
+| [Adapter split](morning/data/adapter_split.csv) | Counts of training, held-out and excluded recordings for each sleeper in the report adapter task. Participant indices start at zero, as in the case sheet. |
 | [Detail forecasts](reconstruction/data/home_events.npz) | Similarities between short intervals of the home recordings, indices for recording reassignments and results of scrambling the order of intervals. |
 | [Recording comparisons](experiments/data/recordings.npz) | Sixteen feature matrices, three sets of row indices and three matrices for centering and time correction. The full set has 87 recordings. The frontal and posterior subsets have 80 and 74. |
 | [Other studies](experiments/README.md) | Counts and distributions for the richness, 101 Nights and SCAN checks. Readers can verify the calculations described there. The individual records needed to refit those studies are absent. |
@@ -28,4 +29,4 @@ The home recordings and reports come from [LODE, The Language of Dreams](https:/
 
 The maps relating coordinates to content ratings also draw on [Zhang and Wamsley](https://doi.org/10.6084/m9.figshare.22226692), the [Oudiette N1 study by Lacaux and colleagues](https://doi.org/10.6084/m9.figshare.22210684) and [Kumral and colleagues](https://doi.org/10.60493/31mg4-mfq53). The four datasets are distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The original researchers did not conduct or endorse this analysis.
 
-The [software agreement](LICENSE.md) covers the Dream System code. The [decoder terms](REVE-LICENSE.md) and original data licenses apply separately.
+The [MIT License](LICENSE.md) covers the author's Dream System code and documentation. The [REVE license](REVE-LICENSE.md) governs the decoder weights and model configuration. The data sources above retain their own attribution terms.

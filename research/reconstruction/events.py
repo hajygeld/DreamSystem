@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 from dreamsystem import SEEN, load
 
+from . import winner
 from .diagnostic import analyze
 
 DATA = Path(__file__).resolve().parent / "data"
@@ -36,8 +37,8 @@ class Cases:
 
 
 def pick(scores):
-    """Keep the field order when scores agree."""
-    return np.array(FIELDS)[scores[..., list(FIELDS)].argmax(-1)]
+    """Apply the same tie rule to diary, EEG and control predictions."""
+    return np.array(FIELDS)[winner(scores[..., list(FIELDS)])]
 
 
 def hits(truth, choices):
@@ -65,13 +66,16 @@ def make_design(c, q, s):
 
 def inputs(c):
     prefixes = []
-    for q, keep in zip(c.q, c.mask, strict=True):
+    history = c.mask
+    means = []
+    for q, keep in zip(c.q, history, strict=True):
         s = np.flatnonzero(keep)
         design = make_design(c, q, s)
         prefixes.append((q, s, design, coefficients(design)))
-    count = c.mask.sum(1)
-    mean = (c.mask @ c.ratings) / count[:, None]
-    prior = prior_from_mean(mean, count)
+        # Read only the allowed diary rows. The dense mask product also
+        # triggered a native crash on the Windows OpenBLAS Haswell path.
+        means.append(c.ratings[s].mean(axis=0))
+    prior = prior_from_mean(np.stack(means), history.sum(axis=1))
     return prefixes, prior
 
 
@@ -262,6 +266,8 @@ def home():
     np.testing.assert_allclose(recording[0], timed[0], atol=1e-10)
     all_runs = np.concatenate((recording, timed[1:]))
     ok = hits(c.truth, pick(all_runs)).sum(1)
+    controls = (ok[1:199:2], ok[2:199:2], ok[199:])
+    counts = [int((draws >= ok[0]).sum()) for draws in controls]
     previous = (mask[q].astype(int) @ (c.ratings >= 2)) > 0
     hindsight = analyze(
         prior[:, FIELDS],
@@ -273,11 +279,26 @@ def home():
     return {
         "observed": int(ok[0]),
         "fixed_outdoors": int(c.truth[:, 0].sum()),
-        "controls": [
-            float((1 + (v >= ok[0]).sum()) / 100) for v in (ok[1:199:2], ok[2:199:2], ok[199:])
-        ],
+        "control_counts": counts,
+        "controls": [(1 + count) / (1 + len(draws)) for count, draws in zip(counts, controls)],
         "diagnostic": hindsight,
     }
+
+
+def check_home(observed, expected):
+    """Check counts exactly and compare derived probabilities to rounding precision."""
+    for key in ("observed", "fixed_outdoors", "control_counts"):
+        if observed[key] != expected[key]:
+            raise ValueError(f"Home detail {key} changed: {observed[key]}")
+    np.testing.assert_allclose(observed["controls"], expected["controls"], rtol=0, atol=1e-12)
+    for key, value in expected["diagnostic"].items():
+        actual = observed["diagnostic"][key]
+        if isinstance(value, dict):
+            np.testing.assert_allclose(
+                [actual["mean"], actual["p"]], [value["mean"], value["p"]], rtol=0, atol=1e-12
+            )
+        elif actual != value:
+            raise ValueError(f"Home diagnostic {key} changed: {actual}")
 
 
 def run():
@@ -295,8 +316,8 @@ def run():
             f"  Artificial {name}: {result['observed']}/{result['n']}, time scramble median {result['scrambled_median']:g}"
         )
     observed = home()
-    if observed != expected["home"]:
-        raise ValueError(f"Home detail results changed: {observed}")
+    check_home(observed, expected["home"])
+    print("  Control p (shuffle, shift, timing):", *observed["controls"])
     d = observed["diagnostic"]
     print(
         f"  Home reports: {observed['observed']}/{d['n']} supported. Diary {d['personal_mean']}, always outdoors {observed['fixed_outdoors']}."

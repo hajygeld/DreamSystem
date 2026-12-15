@@ -1,7 +1,6 @@
 cff-version: 1.2.0
-message: >-
-  If you use Dream System, its terms (LICENSE.md, section 4.3) require you to cite it as below,
-  with the version you used.
+message: "If you use Dream System in your research, please cite the version you used."
+license: MIT
 title: "Dream System: reading broad differences between dreams from home EEG"
 type: software
 version: 0.1.1

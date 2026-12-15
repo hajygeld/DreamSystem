@@ -23,6 +23,8 @@ decoders/
 
 Install the extra dependencies with `python -m pip install -r release/requirements-pipeline.txt`. Use a CUDA GPU if available. The commands also accept `--device cpu`. The recording pipeline needs the REVE electrode positions, and encoding new reports needs M-CLIP. The first use can require a network connection to fetch these files. Review the [decoder terms](REVE-LICENSE.md) before working with participant data.
 
+The [MIT License](LICENSE.md) covers the Dream System software. The REVE model terms still apply to the weights and configuration, including their acceptance and use restrictions. Obtain informed consent before interpreting another person's recordings.
+
 ## Two ways to check the LODE recordings
 
 Download the original `Records.csv` and `Data.zip` from [LODE](https://doi.org/10.6084/m9.figshare.22147085.v1) into the same directory. Keep the original archive for the separate readings. For the original benchmark, also extract it so that `Data/PSG/` is next to `Records.csv`.
