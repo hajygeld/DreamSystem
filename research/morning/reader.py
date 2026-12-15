@@ -22,7 +22,7 @@ def unit(x):
 
 
 def early(heads):
-    """Input [draw, recording, head, feature]. Only these records enter centring."""
+    """Input [draw, recording, head, feature]. Only these records enter centering."""
     return unit(unit(heads - heads.mean(axis=1, keepdims=True)).sum(2))
 
 
@@ -114,7 +114,7 @@ def directions(bank, heads, views, order, stage, coords, f):
         parts.append(early_view if name == "early" else bank[:, :, a:b])
     parts.extend(bank[:, :, a:b] for a, b in views["head_relations"][state::3])
     grams = []
-    # Repeat the two centring operations in residualise and relation.
+    # Repeat both centering steps from the frozen reader.
     for x in parts:
         x = x - x.mean(1, keepdims=True)
         x -= x.mean(1, keepdims=True)

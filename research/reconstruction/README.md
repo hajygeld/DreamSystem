@@ -14,7 +14,7 @@ The EEG changed four answers. It corrected one, spoiled one and made no differen
 
 ## What the EEG reader looked for
 
-The [main reader](../TECHNICAL_NOTE.md#3-model-architecture) reduces each recording to a set of features for comparing whole nights. We wanted to know whether a brief event might be easier to recognise if we could find a similar interval in an earlier recording. This experiment changes both the way we use the EEG and the question we score.
+The [main reader](../TECHNICAL_NOTE.md#3-model-architecture) reduces each recording to a set of features for comparing whole nights. We wanted to know whether a brief event might be easier to recognize if we could find a similar interval in an earlier recording. This experiment changes both the way we use the EEG and the question we score.
 
 The first version averaged over each earlier recording. The revision kept the timing of both recordings and compared short intervals, looking for similar patterns lasting six or twelve seconds. It used band power from shared sensors and features from the neural decoders. The model adjusted for other rated fields, sleep stage and time between recordings. It used the rating for other people only in this adjustment.
 

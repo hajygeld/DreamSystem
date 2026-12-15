@@ -1,6 +1,6 @@
 # Dream System Software Use Agreement, version 1.0
 
-**Source available under custom terms. This is not an OSI-approved open-source licence.**
+**Source available under custom terms. This is not an OSI-approved open-source license.**
 
 Copyright © 2026 Hajymyrat (Ata) Geldimuradov. All rights not granted below are reserved.
 
@@ -13,7 +13,7 @@ Copyright © 2026 Hajymyrat (Ata) Geldimuradov. All rights not granted below are
 - the decoder weights, which are modified versions of REVE-large, together with `data/reve_config.json`: the REVE Responsible Use License (`REVE-LICENSE.md`);
 - the REVE electrode-position bank, which is not included: the pipeline downloads it from its own source (https://huggingface.co/brain-bzh/reve-positions) on first use, under that source's terms;
 - numbers derived from DREAM database datasets (`data/headband_v1.npz`, `data/pipeline_assets.npz`): CC BY 4.0 of the source datasets, with the attribution given in `data/DATA_CARD.md`;
-- the libraries Dream System depends on: their own licences.
+- the libraries Dream System depends on: their own licenses.
 
 Third-party materials remain governed by their respective licenses. This agreement does not restrict rights granted directly under those licenses.
 

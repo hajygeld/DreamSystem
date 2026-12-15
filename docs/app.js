@@ -139,12 +139,12 @@
 
   function weightPlot(r, key) {
     const { weights } = r[key];
-    // Use one fixed axis across methods and pairs. Each centred weight has magnitude ≤ 0.5.
+    // Use one fixed axis across methods and pairs. Each centered weight has magnitude ≤ 0.5.
     const bar = (w) => {
-      const colour = w < 0 ? "var(--lilac)" : "var(--mint)";
+      const color = w < 0 ? "var(--lilac)" : "var(--mint)";
       const left = 50 + 100 * Math.min(0, w);
       return `<span class="coefficient" role="cell">
-        <span class="axis" aria-hidden="true"><i style="left:${left}%;width:${Math.abs(w) * 100}%;background:${colour}"></i></span>
+        <span class="axis" aria-hidden="true"><i style="left:${left}%;width:${Math.abs(w) * 100}%;background:${color}"></i></span>
         <span>${signed(w, 4)}</span></span>`;
     };
     return `<div class="weights" role="table" aria-label="Signed weights for earlier diary entries">
@@ -180,7 +180,7 @@
         <dt>Withheld report difference</dt><dd>${coordinates(r.reportDelta)}</dd>
         <dt>Dot product</dt><dd>${margin > 0 ? "+" : ""}${margin.toPrecision(5)}</dd>
       </dl>
-      <p>We subtract night ${b} from night ${a}. The two withheld reports enter only at scoring. The ${margin > 0 ? "positive dot product favours the correct pairing" : "negative dot product favours the swapped pairing"}. The display rounds the numbers after scoring.</p>
+      <p>We subtract night ${b} from night ${a}. The two withheld reports enter only at scoring. The ${margin > 0 ? "positive dot product favors the correct pairing" : "negative dot product favors the swapped pairing"}. The display rounds the numbers after scoring.</p>
       <a class="link" href="Methods.html#architecture">Read the model architecture ${icon("arrow")}</a>
       <code>python trace_pair.py ${r.id} --method ${key}</code>
     </details>`;
@@ -347,7 +347,7 @@
       "book", "layers", "→",
     ],
     [
-      "Personalise the reading",
+      "Personalize the reading",
       "EEG weights",
       "Earlier reports",
       "For each of the 15 representations, the reader compares nights four ways and applies nine weighting rules. It averages all 540 combinations. The resulting weights tell us how to combine this sleeper’s earlier reports. The neural networks stay fixed.",

@@ -160,7 +160,7 @@ def predict(prior, pre, edges, index, moves):
             raise ValueError("missing directed edge")
         values = edges[np.arange(len(moves))[:, None] if len(edges) > 1 else 0, rows]
         # [draw, reference, path, duration]. Remove missing reference edges
-        # before centring the design, and discard empty paths.
+        # before centering the design, and discard empty paths.
         flat = values.transpose(0, 2, 3, 1).reshape(-1, len(s))
         ok = np.isfinite(flat)
         estimates = np.zeros((len(flat), 6))

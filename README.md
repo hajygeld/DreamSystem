@@ -26,11 +26,11 @@ flowchart TD
 
 **EEG.** We fine-tuned the upper eight transformer layers and attention query of REVE-large and added a neural projection head. The five decoders read overlapping two-second windows. Their outputs capture patterns across electrodes and over time.
 
-**Diary.** M-CLIP encodes each report in its original language. A fixed transformation maps the text into a visual representation. Two coordinates summarise where the report falls in that space.
+**Diary.** M-CLIP encodes each report in its original language. A fixed transformation maps the text into a visual representation. Two coordinates summarize where the report falls in that space.
 
-**Personal calibration.** The reader combines 15 EEG representations, four similarity measures and nine weighting rules, including ridge regression and nearest neighbours. It averages these **540 combinations** to decide how much each earlier report contributes. The five neural networks stay fixed as the diary grows.
+**Personal calibration.** The reader combines 15 EEG representations, four similarity measures and nine weighting rules, including ridge regression and nearest neighbors. It averages these **540 combinations** to decide how much each earlier report contributes. The five neural networks stay fixed as the diary grows.
 
-The [technical note](research/TECHNICAL_NOTE.md#3-model-architecture) follows a real prediction through the [EEG decoders](research/release/dreamsystem/pipeline/_decoder.py), [report encoder](research/release/dreamsystem/pipeline/text.py) and [personalised reader](research/release/dreamsystem/core.py).
+The [technical note](research/TECHNICAL_NOTE.md#3-model-architecture) follows a real prediction through the [EEG decoders](research/release/dreamsystem/pipeline/_decoder.py), [report encoder](research/release/dreamsystem/pipeline/text.py) and [personalized reader](research/release/dreamsystem/core.py).
 
 ## Explore the study
 
@@ -84,6 +84,6 @@ The [research ZIP](docs/DreamSystem.zip) contains the same files as `research/`.
 
 Hajymyrat (Ata) Geldimuradov · Dream System 0.1.1
 
-See the [software agreement](LICENSE.md) for citation, attribution and reuse conditions. The [decoder terms](research/REVE-LICENSE.md) and original data licences apply separately. [Citation metadata](CITATION.cff) is included.
+See the [software agreement](LICENSE.md) for citation, attribution and reuse conditions. The [decoder terms](research/REVE-LICENSE.md) and original data licenses apply separately. [Citation metadata](CITATION.cff) is included.
 
 For replication, collaboration or equipment loans, [contact the author](LICENSE.md#9-contact).

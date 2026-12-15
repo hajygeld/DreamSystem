@@ -4,7 +4,7 @@ Hajymyrat (Ata) Geldimuradov · Version 0.1.1
 
 [Study overview](DreamSystem.pdf) · [Inspect the 37 pairs](Explore-pairs.html) · [Model architecture](TECHNICAL_NOTE.md#3-model-architecture) · [Technical note](TECHNICAL_NOTE.md) · [Data sources](DATA_CARD.md)
 
-Dream System is a multimodal machine learning system for personalised dream decoding. The goal is to reconstruct dream content from sleep EEG. Its current reader predicts how a dream differs from the sleeper’s usual reports along two broad dimensions.
+Dream System is a multimodal machine learning system for personalized dream decoding. The goal is to reconstruct dream content from sleep EEG. Its current reader predicts how a dream differs from the sleeper’s usual reports along two broad dimensions.
 
 Five fine-tuned REVE-large transformers process the EEG. M-CLIP encodes diary entries in the language the sleeper used. The reader compares a new recording with earlier ones, then uses those similarities to weight their reports. This is how the model adapts to a sleeper while keeping all five neural networks fixed.
 
@@ -54,6 +54,6 @@ The `release/` directory preserves the original 0.1.1 benchmark, including the d
 
 ## Citation and reuse
 
-Use [CITATION.cff](CITATION.cff) to cite the version you used. See the [software agreement](LICENSE.md) for citation, credit and redistribution requirements and the [decoder licence](REVE-LICENSE.md) for restrictions on the models. The original data licences apply separately.
+Use [CITATION.cff](CITATION.cff) to cite the version you used. See the [software agreement](LICENSE.md) for citation, credit and redistribution requirements and the [decoder license](REVE-LICENSE.md) for restrictions on the models. The original data licenses apply separately.
 
 For replication, collaboration or equipment loans, contact [Hajymyrat Geldimuradov](LICENSE.md#9-contact). A particularly useful independent test would follow several sleepers over repeated nights at home, with a report collected on waking.

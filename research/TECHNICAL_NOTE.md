@@ -1,6 +1,6 @@
 # Dream System 0.1.1
 
-Dream System is a multimodal machine learning system for personalised dream decoding. The goal is to reconstruct dream content from sleep EEG. Its current reader predicts how a dream differs from the sleeper’s usual reports along two broad dimensions.
+Dream System is a multimodal machine learning system for personalized dream decoding. The goal is to reconstruct dream content from sleep EEG. Its current reader predicts how a dream differs from the sleeper’s usual reports along two broad dimensions.
 
 ## 1. What can home EEG tell us about a dream?
 
@@ -26,13 +26,13 @@ Dream System uses EEG to decide how much weight to give each earlier night. The 
 
 ### From scalp voltages to a representation of each night
 
-We started with IMT Atlantique’s pretrained **REVE-large** EEG transformer. For each of five decoders, we fine-tuned the top eight transformer layers and the query token used for attention pooling. The encoder combines an attention-weighted average with a simple average across electrodes and time patches. Concatenating them gives 2,432 numbers per two-second window. We added a projection head that combines a linear layer with a small neural network and normalises the result to a 768-dimensional vector.
+We started with IMT Atlantique’s pretrained **REVE-large** EEG transformer. For each of five decoders, we fine-tuned the top eight transformer layers and the query token used for attention pooling. The encoder combines an attention-weighted average with a simple average across electrodes and time patches. Concatenating them gives 2,432 numbers per two-second window. We added a projection head that combines a linear layer with a small neural network and normalizes the result to a 768-dimensional vector.
 
 Training used picture viewing, mental imagery and cued sleep tasks with image embeddings as targets. Four checkpoints used different random seeds for the same training procedure. A fifth used a different amplitude scaling procedure. The [decoder inventory](release/DECODERS.md) gives their training history and hashes. The [encoder and projection head](release/dreamsystem/pipeline/_decoder.py) show which parameters could change.
 
 Dream and waking-thought reports also appeared during training. Their loss updated a separate low-rank adapter. Joint gradient clipping allowed an indirect effect on the size of updates to the shared network. We switch the adapter off when reading the home recordings. All five sets of neural weights stay fixed.
 
-The [recording pipeline](release/dreamsystem/pipeline/recording.py) filters the signal, checks for artefacts and estimates the start of arousal. The study supplies sleep stage. We run the decoders on overlapping two-second windows spaced one second apart. The [feature extraction code](release/dreamsystem/pipeline/extract.py) retains both the projected outputs and intermediate features from the first decoder.
+The [recording pipeline](release/dreamsystem/pipeline/recording.py) filters the signal, checks for artifacts and estimates the start of arousal. The study supplies sleep stage. We run the decoders on overlapping two-second windows spaced one second apart. The [feature extraction code](release/dreamsystem/pipeline/extract.py) retains both the projected outputs and intermediate features from the first decoder.
 
 The [15 representations](release/dreamsystem/pipeline/_views.py) describe different aspects of the same recording. Together they occupy 3,711 columns in the benchmark feature bank.
 
@@ -44,7 +44,7 @@ The [15 representations](release/dreamsystem/pipeline/_views.py) describe differ
 
 ### From diary entries to scene coordinates
 
-The [report encoder](release/dreamsystem/pipeline/text.py) uses **M-CLIP**, a multilingual model based on XLM-RoBERTa, to embed each report in its original language. We average the text segments by token count. A fixed linear transformation maps the text representation into a 768-dimensional image embedding space. After normalisation and centring, the reader projects the report onto two fixed directions derived from picture-viewing targets.
+The [report encoder](release/dreamsystem/pipeline/text.py) uses **M-CLIP**, a multilingual model based on XLM-RoBERTa, to embed each report in its original language. We average the text segments by token count. A fixed linear transformation maps the text representation into a 768-dimensional image embedding space. After normalization and centering, the reader projects the report onto two fixed directions derived from picture-viewing targets.
 
 We call the resulting two numbers *scene coordinates*. Neither coordinate has a single label such as “outdoors”. The neural decoders and the report encoder both use visual representations, but the assignment does not depend on directly matching the EEG vector to a sentence. The connection between a sleeper’s EEG and the meaning of the diary comes from their earlier paired recordings and reports.
 
@@ -55,12 +55,12 @@ The [reader](release/dreamsystem/core.py) compares recordings within a sleeper. 
 | Component | Choices |
 |---|---|
 | Four similarity measures | Cosine similarity, dot product, Gaussian kernel and a bounded dot product |
-| One linear rule | Centred similarity to the earlier recordings |
-| Three regularised solutions | Ridge penalties of 0.1, 1 and 10 |
+| One linear rule | Centered similarity to the earlier recordings |
+| Three regularized solutions | Ridge penalties of 0.1, 1 and 10 |
 | Three softmax rules | Temperatures of 0.5, 1 and 2 |
-| Two nearest-neighbour rules | Use the closest recording or the closest two |
+| Two nearest-neighbor rules | Use the closest recording or the closest two |
 
-The reader averages **15 × 4 × 9 = 540 combinations**. They share the same five neural decoders. Each rule’s weights are normalised by the sum of their absolute values, with a numerical safeguard for zero. The averaged weights sum to zero. Positive weights add an earlier report’s deviation from the diary mean, and negative weights subtract it.
+The reader averages **15 × 4 × 9 = 540 combinations**. They share the same five neural decoders. Each rule’s weights are normalized by the sum of their absolute values, with a numerical safeguard for zero. The averaged weights sum to zero. Positive weights add an earlier report’s deviation from the diary mean, and negative weights subtract it.
 
 For each test night, the calculation is
 
@@ -97,13 +97,13 @@ python trace_pair.py 10 --method original
 
 **Original benchmark.** Earlier-only calibration restricts the reports. The EEG preprocessing uses the sleeper’s full series, including later nights. It also removes a trend in night number and clock time estimated from other people in the study.
 
-**Separate readings.** We rebuilt features for each recording in isolation. Each reading uses the current recording, its order and supplied stage, and the same earlier EEG and diary history as its partner. The second test recording cannot enter the first prediction or vice versa. Each recording supplies its own amplitude scale. The reader centres features over the allowed recordings without using other people’s time trends. These changes were tested together. The reader requires four recordings in total, hence the minimum of three earlier entries.
+**Separate readings.** We rebuilt features for each recording in isolation. Each reading uses the current recording, its order and supplied stage, and the same earlier EEG and diary history as its partner. The second test recording cannot enter the first prediction or vice versa. Each recording supplies its own amplitude scale. The reader centers features over the allowed recordings without using other people’s time trends. These changes were tested together. The reader requires four recordings in total, hence the minimum of three earlier entries.
 
 One night can be read from different amounts of history. Across the paired and single-night tests we checked all 85 distinct combinations of recording and history by masking unavailable inputs and comparing with the single-person reader.
 
 ## 4. How we scored the predictions
 
-**Report assignment.** Subtract the two predictions in a fixed order and subtract the two reports’ coordinates in the same order. A positive dot product favours the true assignment. A negative value favours the swap. Absolute margins below 10⁻¹² earn half credit. The two withheld reports enter at scoring.
+**Report assignment.** Subtract the two predictions in a fixed order and subtract the two reports’ coordinates in the same order. A positive dot product favors the true assignment. A negative value favors the swap. Absolute margins below 10⁻¹² earn half credit. The two withheld reports enter at scoring.
 
 **Content differences.** A blinded AI annotator scored each report from 0 to 3 on ten dimensions. The annotator received shuffled codes without EEG, names of participants, night numbers or lab labels. A linear map trained on reports from the other 38 people in the wider benchmark translates the two predicted coordinates into ten rating changes. We compare the predicted change with the difference in ratings scaled by their spread in the training data. Equal profiles have no direction and are omitted. A correct overall direction can contain several wrong statements.
 

@@ -15,7 +15,7 @@ We changed the interval before awakening, recalculated each sleeper’s typical 
 
 The longer interval did best here. The first half also outscored the last half with all other reports. The comparison leaves open whether the amount of EEG or its timing mattered more. In a separate exploratory test on the 72-night participant, longer intervals beyond two minutes did not improve the score.
 
-**Why 100.5 here and 99.5 in the main benchmark?** The duration and filter experiments used a fresh feature extraction, labelled `AS-IS` in the output. Their unrestricted reference differs by one pair credit from the archived feature bank when later reports are allowed. Both give 47/63 with earlier reports. All comparisons below use a reference from the same extraction and the same eligible recordings. The experiment reruns scoring, not the historical extraction or its 300 shuffles.
+**Why 100.5 here and 99.5 in the main benchmark?** The duration and filter experiments used a fresh feature extraction, labeled `AS-IS` in the output. Their unrestricted reference differs by one pair credit from the archived feature bank when later reports are allowed. Both give 47/63 with earlier reports. All comparisons below use a reference from the same extraction and the same eligible recordings. The experiment reruns scoring, not the historical extraction or its 300 shuffles.
 
 ## What changed when we filtered the signals?
 
@@ -34,7 +34,7 @@ Restricting the signal to 1–25 Hz reduced the number of correct assignments in
 
 ## Which electrodes were available?
 
-We kept recordings with usable derivations of the requested kind and required at least four recordings per person. For each subset we rebuilt the centring and time correction using the retained recordings. “Posterior” below means voltage differences that include an occipital electrode. Some also include a frontal electrode.
+We kept recordings with usable derivations of the requested kind and required at least four recordings per person. For each subset we rebuilt the centering and time correction using the retained recordings. “Posterior” below means voltage differences that include an occipital electrode. Some also include a frontal electrode.
 
 | Same recordings for each comparison | All other reports | Earlier reports |
 |---|---:|---:|
@@ -70,7 +70,7 @@ The exact one-sided probabilities are **.000504** for the four-lab comparison an
 
 **101 Nights.** One sleeper contributed 72 nights with a morning report, recorded with a 58-site cap. The reader used earlier reports only. The 747 correct assignments came from N1 (19/28), N2 (699/1,176), N3 (24/36) and REM (5/6). The pooled result is 60.0%. These pairs overlap heavily. The 1,246 comparisons describe one person.
 
-Eleven of 500 within-stage shuffles equalled or beat 747, giving a one-sided probability of 12/501. Two of the 71 nonzero shifts of the whole series did so. Including the observed ordering gives 3/72. The files contain stage totals and frequency tables of control scores, with two units per pair credit. The script checks these totals and probabilities without individual predictions. An earlier diagnostic using only amplitude scored about 57%, so the result does not establish which EEG features carried the association.
+Eleven of 500 within-stage shuffles equaled or beat 747, giving a one-sided probability of 12/501. Two of the 71 nonzero shifts of the whole series did so. Including the observed ordering gives 3/72. The files contain stage totals and frequency tables of control scores, with two units per pair credit. The script checks these totals and probabilities without individual predictions. An earlier diagnostic using only amplitude scored about 57%, so the result does not establish which EEG features carried the association.
 
 **SCAN.** Of 18 people, ten had enough reports for the main analysis. The study used two to four frontal and central channels filtered to 1–25 Hz. With all other reports available the model matched 19/42 pairs (45.2%). The reported control means were 46.9% for free shuffles and 44.7% for shifts, with one-sided probabilities of .65 and .53. The blind test did not confirm the result. The summary contains no transcripts, individual features or assignment draws. Its proportion can be checked from the reported count.
 

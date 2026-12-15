@@ -4,7 +4,7 @@ Run commands from the folder containing `run.py`. If you want to check the repor
 
 ## Where the neural networks run
 
-The [model architecture](TECHNICAL_NOTE.md#3-model-architecture) describes two paths through the software. Five fine-tuned REVE-large models turn EEG windows into features. M-CLIP encodes the reports you provide. The reader then uses the earlier recordings and reports to personalise its predictions without updating the neural weights.
+The [model architecture](TECHNICAL_NOTE.md#3-model-architecture) describes two paths through the software. Five fine-tuned REVE-large models turn EEG windows into features. M-CLIP encodes the reports you provide. The reader then uses the earlier recordings and reports to personalize its predictions without updating the neural weights.
 
 Both LODE rebuilds below rerun the EEG models and reuse the supplied report targets. The new-sleeper command also encodes the supplied reports. If you only want to inspect the weights for a benchmark pair, `python trace_pair.py 8` uses the stored features and requires only NumPy.
 
@@ -59,6 +59,6 @@ Save the table as `nights.csv` next to the recordings. This example uses four us
 python release/run_pipeline.py nights.csv --weights /path/to/decoders --condition earlier
 ```
 
-The default is to use all other reports. The `earlier` option restricts the diary, while EEG processing still uses the series together. This runner centres features within the person. The original benchmark also removed time trends estimated from other participants. Centring alone gave 46/63 with earlier reports and 95/140 with all other reports on the benchmark. See the [pipeline reference](release/PIPELINE.md) for channel exclusions, reference and mains frequency settings.
+The default is to use all other reports. The `earlier` option restricts the diary, while EEG processing still uses the series together. This runner centers features within the person. The original benchmark also removed time trends estimated from other participants. Centering alone gave 46/63 with earlier reports and 95/140 with all other reports on the benchmark. See the [pipeline reference](release/PIPELINE.md) for channel exclusions, reference and mains frequency settings.
 
 The program writes `reading.json` and caches features in `features.npz` beside the table. Keep both private. Read the output as an estimate of how a dream differed from the person’s usual reports. In the home study, the diary alone did as well as the experimental EEG reader when each had to name one detail.

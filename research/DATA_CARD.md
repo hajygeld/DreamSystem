@@ -11,7 +11,7 @@ The home study covers **87 recordings from 13 people**. The same recordings appe
 | [Separate readings](morning/data/bank.npz) | Features computed from each recording in isolation, including outputs used to recompute the combined prediction for each allowed history. |
 | [Case sheet](morning/data/cases.csv) | Original and separate scores for each comparison and each single night. Row indices start at zero. A second index of −1 denotes a single night. |
 | [Detail forecasts](reconstruction/data/home_events.npz) | Similarities between short intervals of the home recordings, indices for recording reassignments and results of scrambling the order of intervals. |
-| [Recording comparisons](experiments/data/recordings.npz) | Sixteen feature matrices, three sets of row indices and three matrices for centring and time correction. The full set has 87 recordings. The frontal and posterior subsets have 80 and 74. |
+| [Recording comparisons](experiments/data/recordings.npz) | Sixteen feature matrices, three sets of row indices and three matrices for centering and time correction. The full set has 87 recordings. The frontal and posterior subsets have 80 and 74. |
 | [Other studies](experiments/README.md) | Counts and distributions for the richness, 101 Nights and SCAN checks. Readers can verify the calculations described there. The individual records needed to refit those studies are absent. |
 
 The interactive viewer displays derived scores, sleep stages, night numbers and ratings. The pair explorer also shows the signed weights for each earlier report, the predicted changes along two scene coordinates, the difference between the two withheld reports’ coordinates and the final score. These quantities are computed from the benchmark and separate-reading banks. Sleeper numbers run from 1 to 13 in both viewers. They correspond to the order of the public study identifiers in the benchmark bank.
@@ -28,4 +28,4 @@ The home recordings and reports come from [LODE, The Language of Dreams](https:/
 
 The maps relating coordinates to content ratings also draw on [Zhang and Wamsley](https://doi.org/10.6084/m9.figshare.22226692), the [Oudiette N1 study by Lacaux and colleagues](https://doi.org/10.6084/m9.figshare.22210684) and [Kumral and colleagues](https://doi.org/10.60493/31mg4-mfq53). The four datasets are distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The original researchers did not conduct or endorse this analysis.
 
-The [software agreement](LICENSE.md) covers the Dream System code. The [decoder terms](REVE-LICENSE.md) and original data licences apply separately.
+The [software agreement](LICENSE.md) covers the Dream System code. The [decoder terms](REVE-LICENSE.md) and original data licenses apply separately.

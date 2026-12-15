@@ -33,7 +33,7 @@ footer{border-top:1px solid #d3dfe8;padding:15px 0;font-size:13px;margin-top:30p
 @media(max-width:620px){main{padding:18px 10px}summary span{display:block;margin:4px 0 0 15px}
 th,td{padding:5px 2px;font-size:12px}section{padding:6px 8px 14px}summary strong{font-size:13px}}
 """
-HEADER = """<!doctype html><html lang="en"><head><meta charset="utf-8">
+HEADER = """<!doctype html><html lang="en-US"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dream System | All 37 pairs</title><style>"""
 INTRO = """</style></head><body><main id="top">
@@ -57,7 +57,7 @@ The source authors did not conduct or endorse this work.
 The content map also uses report features from
 <a href="https://doi.org/10.6084/m9.figshare.22226692">Zhang and Wamsley</a>,
 <a href="https://doi.org/10.6084/m9.figshare.22210684">Oudiette and colleagues</a> and
-<a href="https://doi.org/10.60493/31mg4-mfq53">Kumral and colleagues</a> under the same licence.
+<a href="https://doi.org/10.60493/31mg4-mfq53">Kumral and colleagues</a> under the same license.
 </footer></main></body></html>"""
 
 

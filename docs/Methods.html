@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-US">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -26,7 +26,7 @@
         <a href="DreamSystem.pdf">One-page PDF</a>
       </nav>
       <main><article id="note"><h1>Dream System 0.1.1</h1>
-<p>Dream System is a multimodal machine learning system for personalised dream decoding. The goal is to reconstruct dream content from sleep EEG. Its current reader predicts how a dream differs from the sleeper’s usual reports along two broad dimensions.</p>
+<p>Dream System is a multimodal machine learning system for personalized dream decoding. The goal is to reconstruct dream content from sleep EEG. Its current reader predicts how a dream differs from the sleeper’s usual reports along two broad dimensions.</p>
 <h2>1. What can home EEG tell us about a dream?</h2>
 <p>Take two morning reports and two EEG recordings from the same sleeper. Can we assign both reports to the correct nights? With a diary of earlier dreams, Dream System matched <strong>47 of 63 pairs</strong> from 13 people. We then asked whether the first night’s reading depended on having the second recording. When we processed each recording separately, the system matched <strong>28 of 37 eligible pairs</strong> from seven of the same people.</p>
 <p>On those same 37 pairs the original method matched 31. Processing the recordings separately cost three matches. Both analyses use one development cohort. A separate blind test on different recordings matched 19 of 42 pairs, consistent with its controls.</p>
@@ -39,10 +39,10 @@
 <h2 id="architecture">3. Model architecture</h2>
 <p>Dream System uses EEG to decide how much weight to give each earlier night. The corresponding diary entries supply the meaning. This separation lets the same neural networks serve different sleepers. A new diary entry changes what the reader can draw on without requiring another round of neural network training.</p>
 <h3>From scalp voltages to a representation of each night</h3>
-<p>We started with IMT Atlantique’s pretrained <strong>REVE-large</strong> EEG transformer. For each of five decoders, we fine-tuned the top eight transformer layers and the query token used for attention pooling. The encoder combines an attention-weighted average with a simple average across electrodes and time patches. Concatenating them gives 2,432 numbers per two-second window. We added a projection head that combines a linear layer with a small neural network and normalises the result to a 768-dimensional vector.</p>
+<p>We started with IMT Atlantique’s pretrained <strong>REVE-large</strong> EEG transformer. For each of five decoders, we fine-tuned the top eight transformer layers and the query token used for attention pooling. The encoder combines an attention-weighted average with a simple average across electrodes and time patches. Concatenating them gives 2,432 numbers per two-second window. We added a projection head that combines a linear layer with a small neural network and normalizes the result to a 768-dimensional vector.</p>
 <p>Training used picture viewing, mental imagery and cued sleep tasks with image embeddings as targets. Four checkpoints used different random seeds for the same training procedure. A fifth used a different amplitude scaling procedure. The decoder inventory (<code>release/DECODERS.md</code>) gives their training history and hashes. The encoder and projection head (<code>release/dreamsystem/pipeline/_decoder.py</code>) show which parameters could change.</p>
 <p>Dream and waking-thought reports also appeared during training. Their loss updated a separate low-rank adapter. Joint gradient clipping allowed an indirect effect on the size of updates to the shared network. We switch the adapter off when reading the home recordings. All five sets of neural weights stay fixed.</p>
-<p>The recording pipeline (<code>release/dreamsystem/pipeline/recording.py</code>) filters the signal, checks for artefacts and estimates the start of arousal. The study supplies sleep stage. We run the decoders on overlapping two-second windows spaced one second apart. The feature extraction code (<code>release/dreamsystem/pipeline/extract.py</code>) retains both the projected outputs and intermediate features from the first decoder.</p>
+<p>The recording pipeline (<code>release/dreamsystem/pipeline/recording.py</code>) filters the signal, checks for artifacts and estimates the start of arousal. The study supplies sleep stage. We run the decoders on overlapping two-second windows spaced one second apart. The feature extraction code (<code>release/dreamsystem/pipeline/extract.py</code>) retains both the projected outputs and intermediate features from the first decoder.</p>
 <p>The 15 representations (<code>release/dreamsystem/pipeline/_views.py</code>) describe different aspects of the same recording. Together they occupy 3,711 columns in the benchmark feature bank.</p>
 <div class="scroll" tabindex="0"><table>
 <thead>
@@ -67,7 +67,7 @@
 </tbody>
 </table></div>
 <h3>From diary entries to scene coordinates</h3>
-<p>The report encoder (<code>release/dreamsystem/pipeline/text.py</code>) uses <strong>M-CLIP</strong>, a multilingual model based on XLM-RoBERTa, to embed each report in its original language. We average the text segments by token count. A fixed linear transformation maps the text representation into a 768-dimensional image embedding space. After normalisation and centring, the reader projects the report onto two fixed directions derived from picture-viewing targets.</p>
+<p>The report encoder (<code>release/dreamsystem/pipeline/text.py</code>) uses <strong>M-CLIP</strong>, a multilingual model based on XLM-RoBERTa, to embed each report in its original language. We average the text segments by token count. A fixed linear transformation maps the text representation into a 768-dimensional image embedding space. After normalization and centering, the reader projects the report onto two fixed directions derived from picture-viewing targets.</p>
 <p>We call the resulting two numbers <em>scene coordinates</em>. Neither coordinate has a single label such as “outdoors”. The neural decoders and the report encoder both use visual representations, but the assignment does not depend on directly matching the EEG vector to a sentence. The connection between a sleeper’s EEG and the meaning of the diary comes from their earlier paired recordings and reports.</p>
 <h3>How a sleeper’s history changes the prediction</h3>
 <p>The reader (<code>release/dreamsystem/core.py</code>) compares recordings within a sleeper. For each EEG representation, it computes four similarities and regresses out the fitted effects of distance between nights and differences in sleep stage. Nine rules convert the adjusted similarities into signed weights on the earlier nights.</p>
@@ -85,10 +85,10 @@
 </tr>
 <tr>
 <td>One linear rule</td>
-<td>Centred similarity to the earlier recordings</td>
+<td>Centered similarity to the earlier recordings</td>
 </tr>
 <tr>
-<td>Three regularised solutions</td>
+<td>Three regularized solutions</td>
 <td>Ridge penalties of 0.1, 1 and 10</td>
 </tr>
 <tr>
@@ -96,12 +96,12 @@
 <td>Temperatures of 0.5, 1 and 2</td>
 </tr>
 <tr>
-<td>Two nearest-neighbour rules</td>
+<td>Two nearest-neighbor rules</td>
 <td>Use the closest recording or the closest two</td>
 </tr>
 </tbody>
 </table></div>
-<p>The reader averages <strong>15 × 4 × 9 = 540 combinations</strong>. They share the same five neural decoders. Each rule’s weights are normalised by the sum of their absolute values, with a numerical safeguard for zero. The averaged weights sum to zero. Positive weights add an earlier report’s deviation from the diary mean, and negative weights subtract it.</p>
+<p>The reader averages <strong>15 × 4 × 9 = 540 combinations</strong>. They share the same five neural decoders. Each rule’s weights are normalized by the sum of their absolute values, with a numerical safeguard for zero. The averaged weights sum to zero. Positive weights add an earlier report’s deviation from the diary mean, and negative weights subtract it.</p>
 <p>For each test night, the calculation is</p>
 <pre><code class="language-text">prediction = sum over earlier nights i of
              weight[i] × (report_coordinates[i] − mean_diary_coordinates)
@@ -144,10 +144,10 @@ python trace_pair.py 10 --method original
 </code></pre>
 <h3>Two ways to process the EEG</h3>
 <p><strong>Original benchmark.</strong> Earlier-only calibration restricts the reports. The EEG preprocessing uses the sleeper’s full series, including later nights. It also removes a trend in night number and clock time estimated from other people in the study.</p>
-<p><strong>Separate readings.</strong> We rebuilt features for each recording in isolation. Each reading uses the current recording, its order and supplied stage, and the same earlier EEG and diary history as its partner. The second test recording cannot enter the first prediction or vice versa. Each recording supplies its own amplitude scale. The reader centres features over the allowed recordings without using other people’s time trends. These changes were tested together. The reader requires four recordings in total, hence the minimum of three earlier entries.</p>
+<p><strong>Separate readings.</strong> We rebuilt features for each recording in isolation. Each reading uses the current recording, its order and supplied stage, and the same earlier EEG and diary history as its partner. The second test recording cannot enter the first prediction or vice versa. Each recording supplies its own amplitude scale. The reader centers features over the allowed recordings without using other people’s time trends. These changes were tested together. The reader requires four recordings in total, hence the minimum of three earlier entries.</p>
 <p>One night can be read from different amounts of history. Across the paired and single-night tests we checked all 85 distinct combinations of recording and history by masking unavailable inputs and comparing with the single-person reader.</p>
 <h2>4. How we scored the predictions</h2>
-<p><strong>Report assignment.</strong> Subtract the two predictions in a fixed order and subtract the two reports’ coordinates in the same order. A positive dot product favours the true assignment. A negative value favours the swap. Absolute margins below 10⁻¹² earn half credit. The two withheld reports enter at scoring.</p>
+<p><strong>Report assignment.</strong> Subtract the two predictions in a fixed order and subtract the two reports’ coordinates in the same order. A positive dot product favors the true assignment. A negative value favors the swap. Absolute margins below 10⁻¹² earn half credit. The two withheld reports enter at scoring.</p>
 <p><strong>Content differences.</strong> A blinded AI annotator scored each report from 0 to 3 on ten dimensions. The annotator received shuffled codes without EEG, names of participants, night numbers or lab labels. A linear map trained on reports from the other 38 people in the wider benchmark translates the two predicted coordinates into ten rating changes. We compare the predicted change with the difference in ratings scaled by their spread in the training data. Equal profiles have no direction and are omitted. A correct overall direction can contain several wrong statements.</p>
 <p>The ten ratings cover outdoor, institutional and domestic settings, travel, other people, conversation, emotion, eventfulness, work or study, and food. After inspecting results, we examined a subset covering the three settings, travel, other people and food. The six-field score is exploratory. Both profiles are translations of the same coordinate prediction. Food and eating accounted for much of the agreement.</p>
 <p><strong>Diary size.</strong> Five people had enough recordings to test the same 92 pairs with two, four or six calibration reports. For each size, we drew from all other reports 20 times, allowing later nights. Average accuracy rose from 56.4% to 63.3% to 66.1%. This comparison concerns the number of available reports in those five people. It does not predict the gain from recording another night.</p>
@@ -312,7 +312,7 @@ python trace_pair.py 10 --method original
 <p>Run <code>python trace_pair.py 8</code> and <code>python trace_pair.py 10</code> from the bundle root to compare two readings of night 7 with the same three earlier entries. The <a href="#note">worked example</a> explains the weights and the signs of both scores.</p>
 <h2>What each prediction could use</h2>
 <p>For both nights in a pair, we stopped the diary and the EEG history just before the earlier night. We then added only the recording to be read, its position in the series and its supplied sleep stage. A night can appear in several pairs with different amounts of history.</p>
-<p>Each recording supplied its own amplitude scale. We kept the five decoders, recalculated the combined features over the permitted recordings and centred the features within that sleeper. We omitted the time trends estimated from other participants in the original benchmark. These changes were tested together.</p>
+<p>Each recording supplied its own amplitude scale. We kept the five decoders, recalculated the combined features over the permitted recordings and centered the features within that sleeper. We omitted the time trends estimated from other participants in the original benchmark. These changes were tested together.</p>
 <p>The reader needs four recordings. With just one test recording available at a time, that leaves a minimum of three earlier nights. Of the original 63 pairs, 37 met this requirement. They span 38 test nights from seven sleepers. Across the paired and single-night tests, we checked all 85 distinct combinations of night and history against the single-person reader. Masking unavailable inputs left the predictions unchanged.</p>
 <h2>Results on the same nights</h2>
 <div class="scroll" tabindex="0"><table>
@@ -412,7 +412,7 @@ python trace_pair.py 10 --method original
 </table></div>
 <p>The EEG changed four answers. It corrected one, spoiled one and made no difference to the score on the other two. Thirteen reports supported none of the five choices. The reader had to choose anyway.</p>
 <h2>What the EEG reader looked for</h2>
-<p>The <a href="#note">main reader</a> reduces each recording to a set of features for comparing whole nights. We wanted to know whether a brief event might be easier to recognise if we could find a similar interval in an earlier recording. This experiment changes both the way we use the EEG and the question we score.</p>
+<p>The <a href="#note">main reader</a> reduces each recording to a set of features for comparing whole nights. We wanted to know whether a brief event might be easier to recognize if we could find a similar interval in an earlier recording. This experiment changes both the way we use the EEG and the question we score.</p>
 <p>The first version averaged over each earlier recording. The revision kept the timing of both recordings and compared short intervals, looking for similar patterns lasting six or twelve seconds. It used band power from shared sensors and features from the neural decoders. The model adjusted for other rated fields, sleep stage and time between recordings. It used the rating for other people only in this adjustment.</p>
 <p>Only earlier reports were available to the reader. Later EEG could enter the initial scaling of decoder features. The <a href="#morning">separate morning analysis</a> used a different procedure.</p>
 <p>With 99 draws of each kind, the one-sided probabilities for the revised home score were .82 after shuffling EEG recordings, .65 after rotating them and .64 after scrambling the timelines.</p>
@@ -462,7 +462,7 @@ python trace_pair.py 10 --method original
 </tbody>
 </table></div>
 <p>The longer interval did best here. The first half also outscored the last half with all other reports. The comparison leaves open whether the amount of EEG or its timing mattered more. In a separate exploratory test on the 72-night participant, longer intervals beyond two minutes did not improve the score.</p>
-<p><strong>Why 100.5 here and 99.5 in the main benchmark?</strong> The duration and filter experiments used a fresh feature extraction, labelled <code>AS-IS</code> in the output. Their unrestricted reference differs by one pair credit from the archived feature bank when later reports are allowed. Both give 47/63 with earlier reports. All comparisons below use a reference from the same extraction and the same eligible recordings. The experiment reruns scoring, not the historical extraction or its 300 shuffles.</p>
+<p><strong>Why 100.5 here and 99.5 in the main benchmark?</strong> The duration and filter experiments used a fresh feature extraction, labeled <code>AS-IS</code> in the output. Their unrestricted reference differs by one pair credit from the archived feature bank when later reports are allowed. Both give 47/63 with earlier reports. All comparisons below use a reference from the same extraction and the same eligible recordings. The experiment reruns scoring, not the historical extraction or its 300 shuffles.</p>
 <h2>What changed when we filtered the signals?</h2>
 <div class="scroll" tabindex="0"><table>
 <thead>
@@ -517,7 +517,7 @@ python trace_pair.py 10 --method original
 </table></div>
 <p>Restricting the signal to 1–25 Hz reduced the number of correct assignments in both tests. A 35 Hz low-pass filter retained 46 of 63 credits. These are observations about an existing decoder operating on altered inputs. They cannot isolate which frequencies carry information about the dream.</p>
 <h2>Which electrodes were available?</h2>
-<p>We kept recordings with usable derivations of the requested kind and required at least four recordings per person. For each subset we rebuilt the centring and time correction using the retained recordings. “Posterior” below means voltage differences that include an occipital electrode. Some also include a frontal electrode.</p>
+<p>We kept recordings with usable derivations of the requested kind and required at least four recordings per person. For each subset we rebuilt the centering and time correction using the retained recordings. “Posterior” below means voltage differences that include an occipital electrode. Some also include a frontal electrode.</p>
 <div class="scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -599,7 +599,7 @@ python trace_pair.py 10 --method original
 <p>The exact one-sided probabilities are <strong>.000504</strong> for the four-lab comparison and <strong>.001762</strong> for element counts. The earlier reports quoted sampled probabilities of .0006 and .0014. Counting all arrangements removes the uncertainty from drawing a random sample of them. It does not adjust for past model selection. This bundle checks the arithmetic and null distributions. Rebuilding the individual predictions would require the original study features, training data and report measures.</p>
 <h2>The other sleep recordings</h2>
 <p><strong>101 Nights.</strong> One sleeper contributed 72 nights with a morning report, recorded with a 58-site cap. The reader used earlier reports only. The 747 correct assignments came from N1 (19/28), N2 (699/1,176), N3 (24/36) and REM (5/6). The pooled result is 60.0%. These pairs overlap heavily. The 1,246 comparisons describe one person.</p>
-<p>Eleven of 500 within-stage shuffles equalled or beat 747, giving a one-sided probability of 12/501. Two of the 71 nonzero shifts of the whole series did so. Including the observed ordering gives 3/72. The files contain stage totals and frequency tables of control scores, with two units per pair credit. The script checks these totals and probabilities without individual predictions. An earlier diagnostic using only amplitude scored about 57%, so the result does not establish which EEG features carried the association.</p>
+<p>Eleven of 500 within-stage shuffles equaled or beat 747, giving a one-sided probability of 12/501. Two of the 71 nonzero shifts of the whole series did so. Including the observed ordering gives 3/72. The files contain stage totals and frequency tables of control scores, with two units per pair credit. The script checks these totals and probabilities without individual predictions. An earlier diagnostic using only amplitude scored about 57%, so the result does not establish which EEG features carried the association.</p>
 <p><strong>SCAN.</strong> Of 18 people, ten had enough reports for the main analysis. The study used two to four frontal and central channels filtered to 1–25 Hz. With all other reports available the model matched 19/42 pairs (45.2%). The reported control means were 46.9% for free shuffles and 44.7% for shifts, with one-sided probabilities of .65 and .53. The blind test did not confirm the result. The summary contains no transcripts, individual features or assignment draws. Its proportion can be checked from the reported count.</p>
 <h2>Files</h2>
 <p>Scoring code (<code>experiments/checks.py</code>) uses LODE features (<code>experiments/data/recordings.npz</code>), richness totals (<code>experiments/data/richness.json</code>) and external study totals (<code>experiments/data/external.json</code>). The source fingerprints (<code>experiments/data/sources.json</code>) identify the three upstream feature caches. They are not required to run the analysis. See the <a href="#data">data card</a> for credits and disclosure limits.</p>
@@ -637,7 +637,7 @@ python trace_pair.py 10 --method original
 </tr>
 <tr>
 <td>Recording comparisons (<code>experiments/data/recordings.npz</code>)</td>
-<td>Sixteen feature matrices, three sets of row indices and three matrices for centring and time correction. The full set has 87 recordings. The frontal and posterior subsets have 80 and 74.</td>
+<td>Sixteen feature matrices, three sets of row indices and three matrices for centering and time correction. The full set has 87 recordings. The frontal and posterior subsets have 80 and 74.</td>
 </tr>
 <tr>
 <td><a href="#experiments">Other studies</a></td>
@@ -652,12 +652,12 @@ python trace_pair.py 10 --method original
 <h2>Sources and changes</h2>
 <p>The home recordings and reports come from <a href="https://doi.org/10.6084/m9.figshare.22147085.v1">LODE, The Language of Dreams</a> by Valentina Elce, Damiana Bergamo, Giulia Avvenuti, Michele Bellesi and Giulio Bernardi. Dream System computed EEG features, report representations, annotations, comparisons and controls from those records.</p>
 <p>The maps relating coordinates to content ratings also draw on <a href="https://doi.org/10.6084/m9.figshare.22226692">Zhang and Wamsley</a>, the <a href="https://doi.org/10.6084/m9.figshare.22210684">Oudiette N1 study by Lacaux and colleagues</a> and <a href="https://doi.org/10.60493/31mg4-mfq53">Kumral and colleagues</a>. The four datasets are distributed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The original researchers did not conduct or endorse this analysis.</p>
-<p>The <a href="LICENSE.txt">software agreement</a> covers the Dream System code. The <a href="REVE-LICENSE.txt">decoder terms</a> and original data licences apply separately.</p>
+<p>The <a href="LICENSE.txt">software agreement</a> covers the Dream System code. The <a href="REVE-LICENSE.txt">decoder terms</a> and original data licenses apply separately.</p>
 <a class="back" href="#note">Back to the technical note ↑</a></article>
 <article id="recordings"><h1>Working from the EEG recordings</h1>
 <p>Run commands from the folder containing <code>run.py</code>. If you want to check the reported scores, start with <code>python run.py</code>. The numerical features in the download are enough for that. The following steps are for researchers who want to extract features again or try the reader with their own recordings.</p>
 <h2>Where the neural networks run</h2>
-<p>The <a href="#note">model architecture</a> describes two paths through the software. Five fine-tuned REVE-large models turn EEG windows into features. M-CLIP encodes the reports you provide. The reader then uses the earlier recordings and reports to personalise its predictions without updating the neural weights.</p>
+<p>The <a href="#note">model architecture</a> describes two paths through the software. Five fine-tuned REVE-large models turn EEG windows into features. M-CLIP encodes the reports you provide. The reader then uses the earlier recordings and reports to personalize its predictions without updating the neural weights.</p>
 <p>Both LODE rebuilds below rerun the EEG models and reuse the supplied report targets. The new-sleeper command also encodes the supplied reports. If you only want to inspect the weights for a benchmark pair, <code>python trace_pair.py 8</code> uses the stored features and requires only NumPy.</p>
 <h2>Files you will need</h2>
 <p>The raw pipeline requires <strong>five decoder checkpoints</strong>. The five files total about 7.9 GB. This repository does not include them, and a separate download is pending. The DOI in the archived instructions is a placeholder. The decoder inventory (<code>release/DECODERS.md</code>) describes the training and decoders.json (<code>release/data/decoders.json</code>) lists the expected hashes.</p>
@@ -689,7 +689,7 @@ python trace_pair.py 10 --method original
 <p>Save the table as <code>nights.csv</code> next to the recordings. This example uses four usable recordings and three earlier reports. At least four usable recordings are required, with at least two eligible reports for each prediction.</p>
 <pre><code class="language-sh">python release/run_pipeline.py nights.csv --weights /path/to/decoders --condition earlier
 </code></pre>
-<p>The default is to use all other reports. The <code>earlier</code> option restricts the diary, while EEG processing still uses the series together. This runner centres features within the person. The original benchmark also removed time trends estimated from other participants. Centring alone gave 46/63 with earlier reports and 95/140 with all other reports on the benchmark. See the pipeline reference (<code>release/PIPELINE.md</code>) for channel exclusions, reference and mains frequency settings.</p>
+<p>The default is to use all other reports. The <code>earlier</code> option restricts the diary, while EEG processing still uses the series together. This runner centers features within the person. The original benchmark also removed time trends estimated from other participants. Centering alone gave 46/63 with earlier reports and 95/140 with all other reports on the benchmark. See the pipeline reference (<code>release/PIPELINE.md</code>) for channel exclusions, reference and mains frequency settings.</p>
 <p>The program writes <code>reading.json</code> and caches features in <code>features.npz</code> beside the table. Keep both private. Read the output as an estimate of how a dream differed from the person’s usual reports. In the home study, the diary alone did as well as the experimental EEG reader when each had to name one detail.</p>
 <a class="back" href="#note">Back to the technical note ↑</a></article></main>
     </div>

@@ -28,7 +28,7 @@ def predict_pair(ds, pair, *, separate=None):
         raise ValueError("Recordings must belong to the same sleeper")
 
     if separate is None:
-        # The benchmark centres and adjusts the entire EEG series before reading a pair.
+        # The benchmark centers and adjusts the entire EEG series before reading a pair.
         rows = ds.rows(person)
         residual = ds.operator[rows] @ ds.x
         model = Person(residual, ds.views, ds.order[rows], ds.stage[rows])

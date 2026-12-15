@@ -10,7 +10,7 @@ Run `python trace_pair.py 8` and `python trace_pair.py 10` from the bundle root 
 
 For both nights in a pair, we stopped the diary and the EEG history just before the earlier night. We then added only the recording to be read, its position in the series and its supplied sleep stage. A night can appear in several pairs with different amounts of history.
 
-Each recording supplied its own amplitude scale. We kept the five decoders, recalculated the combined features over the permitted recordings and centred the features within that sleeper. We omitted the time trends estimated from other participants in the original benchmark. These changes were tested together.
+Each recording supplied its own amplitude scale. We kept the five decoders, recalculated the combined features over the permitted recordings and centered the features within that sleeper. We omitted the time trends estimated from other participants in the original benchmark. These changes were tested together.
 
 The reader needs four recordings. With just one test recording available at a time, that leaves a minimum of three earlier nights. Of the original 63 pairs, 37 met this requirement. They span 38 test nights from seven sleepers. Across the paired and single-night tests, we checked all 85 distinct combinations of night and history against the single-person reader. Masking unavailable inputs left the predictions unchanged.
 
